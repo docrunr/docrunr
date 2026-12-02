@@ -38,6 +38,13 @@ _HEARTBEAT_GRACE_SECONDS = 30
 _BLOCKED_TIMEOUT_FLOOR_SECONDS = 300
 
 
+def _require_delivery_tag(method: pika.spec.Basic.Deliver) -> int:
+    tag = method.delivery_tag
+    if tag is None:
+        raise RuntimeError("RabbitMQ delivery missing delivery_tag")
+    return tag
+
+
 @dataclass(frozen=True)
 class _PendingDelivery:
     queue_name: str
@@ -275,7 +282,7 @@ class Consumer:
                 )
         except Exception:
             logger.debug("Failed to record extraction outcome in stats", exc_info=True)
-        channel.basic_ack(delivery_tag=method.delivery_tag)
+        channel.basic_ack(delivery_tag=_require_delivery_tag(method))
 
     def _persist_processing(
         self,
@@ -354,8 +361,9 @@ class Consumer:
         if not channel.is_open:
             # The broker already dropped this channel/connection; RabbitMQ will requeue it.
             raise exc
+        delivery_tag = _require_delivery_tag(method)
         if not method.redelivered:
-            channel.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+            channel.basic_nack(delivery_tag=delivery_tag, requeue=True)
             return
         try:
             self._publish_to_dlq(
@@ -365,7 +373,7 @@ class Consumer:
                 reason=str(exc),
             )
             self._record_terminal_dlq(body, str(exc), delivery_id=delivery_id)
-            channel.basic_ack(delivery_tag=method.delivery_tag)
+            channel.basic_ack(delivery_tag=delivery_tag)
             logger.warning(
                 "Message dead-lettered to %s from %s",
                 self._settings.rabbitmq_dlq_queue,
@@ -377,7 +385,7 @@ class Consumer:
                 self._settings.rabbitmq_dlq_queue,
             )
             if channel.is_open:
-                channel.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+                channel.basic_nack(delivery_tag=delivery_tag, requeue=True)
             else:
                 # Broker closed the channel while attempting to dead-letter.
                 raise
@@ -529,17 +537,18 @@ class Consumer:
 
         self._ensure_executor()
         for queue_name in self._settings.consumed_queues:
-            self._channel.basic_consume(
-                queue=queue_name,
-                on_message_callback=(
-                    lambda ch, method, _props, body, queue=queue_name: self._on_extraction_message(
-                        queue,
-                        ch,
-                        method,
-                        body,
-                    )
-                ),
-            )
+
+            def _on_message(
+                ch: BlockingChannel,
+                method: pika.spec.Basic.Deliver,
+                _props: object,
+                body: bytes,
+                *,
+                queue: str = queue_name,
+            ) -> None:
+                self._on_extraction_message(queue, ch, method, body)
+
+            self._channel.basic_consume(queue=queue_name, on_message_callback=_on_message)
             logger.info("Consuming from queue: %s", queue_name)
         self._channel.start_consuming()
 
