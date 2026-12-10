@@ -256,6 +256,8 @@ If a parser fails, the next one runs. If all fail, the file is recorded as faile
 
 Image MIME types try `TesseractImageParser` first (priority 5), then `DoclingImageParser` (priority 10), the same fallback pattern as Kreuzberg-first Office extraction.
 
+PDFs first try `DoclingPdfParser` (priority 10, digital / no OCR) and automatically fall back to `DoclingPdfOcrParser` (priority 15, with OCR) on empty or low-quality output, followed by `PypdfiumParser` and `MarkItDownPdfParser`.
+
 ---
 
 ## 10. Quality Gate
@@ -317,18 +319,18 @@ Dependencies are expected to use permissive licenses suitable for redistribution
 
 ### Core
 
-| Library          | Purpose                                  | License    |
-| ---------------- | ---------------------------------------- | ---------- |
-| `docling`        | Layout-aware parsing; image OCR fallback | MIT        |
-| `markitdown`     | Office and web extraction                | MIT        |
-| `kreuzberg`      | Legacy Office + ODT; Tesseract image OCR | MIT        |
-| `pillow`         | Image preprocess for OCR                 | HPND       |
-| `magika`         | Content-based type detection             | Apache 2.0 |
-| `pypdfium2`      | Fast PDF text extraction                 | Apache 2.0 |
-| `tiktoken`       | Token counting                           | MIT        |
-| `beautifulsoup4` | HTML parsing                             | MIT        |
-| `typer`          | CLI framework                            | MIT        |
-| `rich`           | Terminal output and progress             | MIT        |
+| Library          | Purpose                                              | License    |
+| ---------------- | ---------------------------------------------------- | ---------- |
+| `docling`        | Layout-aware parsing; image OCR fallback             | MIT        |
+| `markitdown`     | PPTX, Office/PDF/HTML fallback, MSG                  | MIT        |
+| `kreuzberg`      | DOCX, XLSX, legacy Office + ODF; Tesseract image OCR | MIT        |
+| `pillow`         | Image preprocess for OCR                             | HPND       |
+| `magika`         | Content-based type detection                         | Apache 2.0 |
+| `pypdfium2`      | Fast PDF text extraction                             | Apache 2.0 |
+| `tiktoken`       | Token counting                                       | MIT        |
+| `beautifulsoup4` | HTML parsing                                         | MIT        |
+| `typer`          | CLI framework                                        | MIT        |
+| `rich`           | Terminal output and progress                         | MIT        |
 
 ### Worker
 

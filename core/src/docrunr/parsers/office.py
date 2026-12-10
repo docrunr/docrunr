@@ -20,7 +20,9 @@ _OFFICE_MIMES = [
 ]
 
 _KREUZBERG_MIMES = [
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",  # docx
     "application/msword",  # doc
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  # xlsx
     "application/vnd.ms-excel",  # xls
     "application/vnd.ms-powerpoint",  # ppt
     "application/vnd.oasis.opendocument.text",  # odt
@@ -31,7 +33,7 @@ _KREUZBERG_MIMES = [
 
 @register_parser(mime_types=_KREUZBERG_MIMES, priority=5)
 class KreuzbergOfficeParser(BaseParser):
-    """Targeted Office extraction via Kreuzberg (legacy + ODT)."""
+    """Office extraction via Kreuzberg (DOCX, XLSX, legacy Office, and ODF)."""
 
     def parse(self, path: Path) -> str:
         from ._converters import parse_with_kreuzberg

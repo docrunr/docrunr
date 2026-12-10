@@ -94,6 +94,50 @@ class TestProcessFile:
         assert "Hello visitor" in result.markdown
         assert "document content" in result.markdown
 
+    def test_pdf_falls_back_to_docling_ocr_when_digital_pdf_is_empty(self, tmp_path: Path) -> None:
+        sample = tmp_path / "scanned.pdf"
+        sample.write_bytes(
+            b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"
+            b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+            b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+            b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>\nendobj\n"
+            b"trailer\n<< /Root 1 0 R >>\n%%EOF\n"
+        )
+        ocr_markdown = (
+            "# Heading\n\n"
+            "OCR recovered this scanned PDF after digital extraction returned empty.\n\n"
+            "The fallback parser used Docling with OCR enabled to read page images.\n\n"
+            "Additional paragraph text ensures the quality gate accepts this output.\n"
+        )
+
+        def _parse_pdf(_path: Path, *, ocr: bool = False) -> str:
+            if not ocr:
+                raise ValueError("Docling returned empty content")
+            return ocr_markdown
+
+        with patch(
+            "docrunr.parsers._converters.parse_pdf_with_docling",
+            side_effect=_parse_pdf,
+        ):
+            result = process_file(sample)
+
+        assert result.ok is True, result.error
+        assert result.parser == "DoclingPdfOcrParser"
+        assert "OCR recovered this scanned PDF" in result.markdown
+
+    def test_docx_sample_uses_kreuzberg_and_emits_markdown(self) -> None:
+        result = process_file(SAMPLES_DIR / "office" / "docx" / "tables.docx")
+        assert result.ok is True, result.error
+        assert result.parser == "KreuzbergOfficeParser"
+        assert "# Sample Document" in result.markdown
+        assert "|" in result.markdown
+
+    def test_xlsx_sample_uses_kreuzberg_and_emits_markdown(self) -> None:
+        result = process_file(SAMPLES_DIR / "office" / "xlsx" / "simple_data.xlsx")
+        assert result.ok is True, result.error
+        assert result.parser == "KreuzbergOfficeParser"
+        assert "|" in result.markdown
+
     def test_image_falls_back_to_docling_when_tesseract_fails(self, tmp_path: Path) -> None:
         sample = tmp_path / "shot.png"
         Image.new("RGB", (64, 48), "white").save(sample)

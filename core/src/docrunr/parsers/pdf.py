@@ -1,4 +1,4 @@
-"""PDF parsers — Docling (layout-aware), pypdfium2 (fast), MarkItDown (fallback)."""
+"""PDF parsers — Docling (digital + OCR fallback), pypdfium2, MarkItDown."""
 
 from __future__ import annotations
 
@@ -12,12 +12,22 @@ PDF_MIME = "application/pdf"
 
 @register_parser(mime_types=[PDF_MIME], priority=10)
 class DoclingPdfParser(BaseParser):
-    """Layout-aware PDF extraction via Docling."""
+    """Layout-aware PDF extraction via Docling (digital PDFs, no OCR)."""
 
     def parse(self, path: Path) -> str:
-        from ._converters import parse_with_docling
+        from ._converters import parse_pdf_with_docling
 
-        return parse_with_docling(path)
+        return parse_pdf_with_docling(path, ocr=False)
+
+
+@register_parser(mime_types=[PDF_MIME], priority=15)
+class DoclingPdfOcrParser(BaseParser):
+    """Layout-aware PDF OCR fallback via Docling (scanned PDFs)."""
+
+    def parse(self, path: Path) -> str:
+        from ._converters import parse_pdf_with_docling
+
+        return parse_pdf_with_docling(path, ocr=True)
 
 
 @register_parser(mime_types=[PDF_MIME], priority=20)

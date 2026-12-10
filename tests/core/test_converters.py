@@ -13,11 +13,63 @@ from docrunr.parsers._converters import (
     _ensure_tessdata_prefix,
     _find_tessdata_dir,
     _select_tesseract_language,
+    get_docling_pdf_converter,
     parse_image_with_tesseract,
+    parse_pdf_with_docling,
     parse_with_kreuzberg,
     preprocess_image_for_ocr,
 )
 from PIL import Image, ImageDraw
+
+
+class TestDoclingPdfConverter:
+    def test_builds_fast_tableformer_and_respects_ocr_flag(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from docling.datamodel.pipeline_options import TableFormerMode
+
+        monkeypatch.setattr("docrunr.parsers._converters._docling_pdf_converters", {})
+
+        with (
+            patch("docling.document_converter.DocumentConverter") as mock_converter,
+            patch("docling.document_converter.PdfFormatOption") as mock_format,
+        ):
+            mock_converter.side_effect = lambda **_kwargs: object()
+
+            first = get_docling_pdf_converter(ocr=False)
+            second = get_docling_pdf_converter(ocr=False)
+            assert first is second
+            assert mock_converter.call_count == 1
+            opts_false = mock_format.call_args.kwargs["pipeline_options"]
+            assert opts_false.do_ocr is False
+            assert opts_false.table_structure_options.mode == TableFormerMode.FAST
+
+            third = get_docling_pdf_converter(ocr=True)
+            fourth = get_docling_pdf_converter(ocr=True)
+            assert third is fourth
+            assert third is not first
+            assert mock_converter.call_count == 2
+            opts_true = mock_format.call_args.kwargs["pipeline_options"]
+            assert opts_true.do_ocr is True
+            assert opts_true.table_structure_options.mode == TableFormerMode.FAST
+
+    def test_parse_pdf_with_docling_raises_on_empty(self, tmp_path: Path) -> None:
+        sample = tmp_path / "empty.pdf"
+        sample.write_bytes(b"%PDF-1.4\n")
+        converter = SimpleNamespace(
+            convert=lambda _path: SimpleNamespace(
+                document=SimpleNamespace(export_to_markdown=lambda: "   ")
+            )
+        )
+
+        with (
+            patch(
+                "docrunr.parsers._converters.get_docling_pdf_converter",
+                return_value=converter,
+            ),
+            pytest.raises(ValueError, match="Docling returned empty content"),
+        ):
+            parse_pdf_with_docling(sample, ocr=False)
 
 
 class TestKreuzbergConverter:

@@ -51,3 +51,34 @@ class TestRegistry:
         names = [p.__class__.__name__ for p in parsers]
         assert names[0] == "TesseractImageParser"
         assert names[1] == "DoclingImageParser"
+
+    @pytest.mark.parametrize(
+        "mime",
+        [
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ],
+    )
+    def test_docx_and_xlsx_prefer_kreuzberg(self, mime: str) -> None:
+        parsers = get_parsers(mime)
+        names = [p.__class__.__name__ for p in parsers]
+        assert names[0] == "KreuzbergOfficeParser"
+        assert names[1] == "MarkItDownOfficeParser"
+        assert names[2] == "DoclingOfficeParser"
+
+    def test_pptx_prefers_markitdown_not_kreuzberg(self) -> None:
+        parsers = get_parsers(
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        )
+        names = [p.__class__.__name__ for p in parsers]
+        assert names[0] == "MarkItDownOfficeParser"
+        assert "KreuzbergOfficeParser" not in names
+
+    def test_pdf_parser_order(self) -> None:
+        parsers = get_parsers("application/pdf")
+        assert [p.__class__.__name__ for p in parsers] == [
+            "DoclingPdfParser",
+            "DoclingPdfOcrParser",
+            "PypdfiumParser",
+            "MarkItDownPdfParser",
+        ]

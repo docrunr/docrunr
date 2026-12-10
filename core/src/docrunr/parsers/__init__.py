@@ -8,7 +8,7 @@ from .office import (
     KreuzbergOfficeParser,
     MarkItDownOfficeParser,
 )
-from .pdf import DoclingPdfParser, MarkItDownPdfParser, PypdfiumParser
+from .pdf import DoclingPdfOcrParser, DoclingPdfParser, MarkItDownPdfParser, PypdfiumParser
 from .text import CsvParser, JsonParser, PlainTextParser, XmlParser
 
 __all__ = [
@@ -16,6 +16,7 @@ __all__ = [
     "CsvParser",
     "DoclingImageParser",
     "DoclingOfficeParser",
+    "DoclingPdfOcrParser",
     "DoclingPdfParser",
     "EmlParser",
     "JsonParser",

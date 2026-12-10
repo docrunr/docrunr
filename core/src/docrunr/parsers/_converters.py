@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 _docling_converter: Any = None
+_docling_pdf_converters: dict[bool, Any] = {}
 _markitdown_converter: Any = None
 
 _TESSDATA_CANDIDATES = (
@@ -45,9 +46,43 @@ def get_markitdown_converter() -> Any:
     return _markitdown_converter
 
 
+def get_docling_pdf_converter(*, ocr: bool = False) -> Any:
+    converter = _docling_pdf_converters.get(ocr)
+    if converter is None:
+        from docling.datamodel.base_models import InputFormat
+        from docling.datamodel.pipeline_options import (
+            PdfPipelineOptions,
+            TableFormerMode,
+            TableStructureOptions,
+        )
+        from docling.document_converter import DocumentConverter, PdfFormatOption
+
+        pipeline_options = PdfPipelineOptions(
+            do_ocr=ocr,
+            table_structure_options=TableStructureOptions(mode=TableFormerMode.FAST),
+        )
+        converter = DocumentConverter(
+            format_options={
+                InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options),
+            }
+        )
+        _docling_pdf_converters[ocr] = converter
+    return converter
+
+
 def parse_with_docling(path: Path) -> str:
     """Convert a file via Docling and return Markdown. Raises on empty output."""
     converter = get_docling_converter()
+    result = converter.convert(str(path))
+    md: str = result.document.export_to_markdown()
+    if not md or not md.strip():
+        raise ValueError("Docling returned empty content")
+    return md
+
+
+def parse_pdf_with_docling(path: Path, *, ocr: bool = False) -> str:
+    """Convert a PDF via Docling and return Markdown. Raises on empty output."""
+    converter = get_docling_pdf_converter(ocr=ocr)
     result = converter.convert(str(path))
     md: str = result.document.export_to_markdown()
     if not md or not md.strip():
