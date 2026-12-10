@@ -1,18 +1,14 @@
 import { type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { Group, Loader, Modal, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
-import {
-  type Header,
-  type Row,
-  type Table as TanStackTable,
-  flexRender,
-} from '@tanstack/react-table';
+import { type Header, type ReactTable, type Row, flexRender } from '@tanstack/react-table';
 import { IconArrowsSort, IconChevronDown, IconChevronUp } from '@tabler/icons-react';
 import type { AnyJob, WorkerMode } from '../../../services/workerApi.types';
 import { ArtifactViewerModal, type ArtifactViewerKind } from './ArtifactViewerModal';
-import { fixedWidthStyle, getColumnMeta } from './queueJobsTableColumns';
+import { fixedWidthStyle, getColumnMeta, type QueueTableFeatures } from './queueJobsTableColumns';
 
 function headerAriaSort(
-  sorted: ReturnType<Header<AnyJob, unknown>['column']['getIsSorted']>,
+  sorted: ReturnType<Header<QueueTableFeatures, AnyJob, unknown>['column']['getIsSorted']>,
   canSort: boolean
 ): 'ascending' | 'descending' | 'none' | undefined {
   if (sorted === 'asc') return 'ascending';
@@ -24,7 +20,7 @@ function headerAriaSort(
 function ColumnSortIcon({
   state,
 }: {
-  state: ReturnType<Header<AnyJob, unknown>['column']['getIsSorted']>;
+  state: ReturnType<Header<QueueTableFeatures, AnyJob, unknown>['column']['getIsSorted']>;
 }) {
   if (state === 'desc') {
     return <IconChevronDown size={14} stroke={1.8} />;
@@ -35,7 +31,11 @@ function ColumnSortIcon({
   return <IconArrowsSort size={14} stroke={1.8} />;
 }
 
-function QueueJobsTableHeaderCell({ header }: { header: Header<AnyJob, unknown> }) {
+function QueueJobsTableHeaderCell({
+  header,
+}: {
+  header: Header<QueueTableFeatures, AnyJob, unknown>;
+}) {
   const canSort = header.column.getCanSort();
   const sorted = header.column.getIsSorted();
   const colMeta = getColumnMeta(header.column.columnDef.meta);
@@ -91,7 +91,7 @@ type QueueJobsTableModalsProps = {
   onCloseArtifact: () => void;
   errorModalJob: AnyJob | null;
   onCloseError: () => void;
-  t: (key: string, options?: Record<string, string>) => string;
+  t: TFunction;
   mode: WorkerMode;
 };
 
@@ -172,14 +172,14 @@ export function QueueJobsTableToolbar({
 type QueueJobsTableDataSectionProps = {
   isLoading: boolean;
   afterTable?: ReactNode;
-  t: (key: string) => string;
-  table: TanStackTable<AnyJob>;
+  t: TFunction;
+  table: ReactTable<QueueTableFeatures, AnyJob>;
   columnCount: number;
   isTightTable: boolean;
   tableBorderColor: string;
 };
 
-function QueueJobsTableBodyRow({ row }: { row: Row<AnyJob> }) {
+function QueueJobsTableBodyRow({ row }: { row: Row<QueueTableFeatures, AnyJob> }) {
   return (
     <Table.Tr>
       {row.getVisibleCells().map((cell) => {

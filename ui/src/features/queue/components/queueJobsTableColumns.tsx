@@ -1,7 +1,19 @@
 import { type CSSProperties } from 'react';
 import type { TFunction } from 'i18next';
 import { Badge, Loader, Text, Tooltip } from '@mantine/core';
-import { type ColumnDef } from '@tanstack/react-table';
+import {
+  type ColumnDef,
+  columnVisibilityFeature,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  metaHelper,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+} from '@tanstack/react-table';
 import { FileTypeIcon } from '../../../components/icons/FileTypeIcon';
 import type { AnyJob, LlmJob, WorkerJob, WorkerMode } from '../../../services/workerApi.types';
 import type { ArtifactViewerKind } from './ArtifactViewerModal';
@@ -17,6 +29,23 @@ type QueueJobsTableColumnMeta = {
   clipOverflow?: boolean;
   centerContent?: boolean;
 };
+
+export const queueTableFeatures = tableFeatures({
+  columnVisibilityFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+  columnMeta: metaHelper<QueueJobsTableColumnMeta>(),
+});
+
+export type QueueTableFeatures = typeof queueTableFeatures;
+type QueueColumnDef<TData extends AnyJob = AnyJob> = ColumnDef<QueueTableFeatures, TData>;
 
 export function getColumnMeta(meta: unknown): QueueJobsTableColumnMeta | undefined {
   return meta && typeof meta === 'object' ? (meta as QueueJobsTableColumnMeta) : undefined;
@@ -44,8 +73,8 @@ type BuildQueueJobsTableColumnsParams = {
   mode: WorkerMode;
 };
 
-function statusCell(getValue: () => unknown, t: TFunction) {
-  const status = getValue() as string;
+function statusCell(statusValue: unknown, t: TFunction) {
+  const status = statusValue as string;
   if (status === 'processing') {
     return (
       <Tooltip label={t('table.processing')}>
@@ -80,7 +109,7 @@ function finishedAtColumnDef(
   t: TFunction,
   formatFinishedAt: (value: string | undefined) => string,
   isTightTable: boolean
-): ColumnDef<AnyJob> {
+): QueueColumnDef {
   return {
     id: 'sort_time',
     accessorFn: (row) => row.finished_at || row.received_at || '',
@@ -118,7 +147,7 @@ function finishedAtColumnDef(
   };
 }
 
-function sharedStatusColumnDef(t: TFunction): ColumnDef<AnyJob> {
+function sharedStatusColumnDef(t: TFunction): QueueColumnDef {
   return {
     accessorKey: 'status',
     header: t('table.status'),
@@ -127,11 +156,11 @@ function sharedStatusColumnDef(t: TFunction): ColumnDef<AnyJob> {
       centerContent: true,
       clipOverflow: true,
     } satisfies QueueJobsTableColumnMeta,
-    cell: ({ getValue }) => statusCell(getValue, t),
+    cell: (ctx) => statusCell(ctx.getValue(), t),
   };
 }
 
-function sharedFilenameColumnDef(t: TFunction): ColumnDef<AnyJob> {
+function sharedFilenameColumnDef(t: TFunction): QueueColumnDef {
   return {
     accessorKey: 'filename',
     header: t('table.filename'),
@@ -146,7 +175,7 @@ function sharedFilenameColumnDef(t: TFunction): ColumnDef<AnyJob> {
   };
 }
 
-function sharedDurationColumnDef(t: TFunction): ColumnDef<AnyJob> {
+function sharedDurationColumnDef(t: TFunction): QueueColumnDef {
   return {
     accessorKey: 'duration_seconds',
     header: t('table.duration'),
@@ -163,7 +192,7 @@ function sharedDurationColumnDef(t: TFunction): ColumnDef<AnyJob> {
   };
 }
 
-function sharedSourcePathColumnDef(t: TFunction): ColumnDef<AnyJob> {
+function sharedSourcePathColumnDef(t: TFunction): QueueColumnDef {
   return {
     accessorKey: 'source_path',
     header: t('table.sourcePath'),
@@ -182,7 +211,7 @@ function sharedSourcePathColumnDef(t: TFunction): ColumnDef<AnyJob> {
 function sharedActionsColumnDef(
   onOpenArtifact: BuildQueueJobsTableColumnsParams['onOpenArtifact'],
   onViewError: BuildQueueJobsTableColumnsParams['onViewError']
-): ColumnDef<AnyJob> {
+): QueueColumnDef {
   return {
     id: 'actions',
     header: '',
@@ -204,7 +233,7 @@ function buildTxtColumns({
   isTightTable,
   onOpenArtifact,
   onViewError,
-}: Omit<BuildQueueJobsTableColumnsParams, 'mode'>): ColumnDef<WorkerJob>[] {
+}: Omit<BuildQueueJobsTableColumnsParams, 'mode'>): QueueColumnDef<WorkerJob>[] {
   return [
     {
       accessorKey: 'mime_type',
@@ -237,9 +266,9 @@ function buildTxtColumns({
         );
       },
     },
-    finishedAtColumnDef(t, formatFinishedAt, isTightTable) as ColumnDef<WorkerJob>,
-    sharedStatusColumnDef(t) as ColumnDef<WorkerJob>,
-    sharedFilenameColumnDef(t) as ColumnDef<WorkerJob>,
+    finishedAtColumnDef(t, formatFinishedAt, isTightTable) as QueueColumnDef<WorkerJob>,
+    sharedStatusColumnDef(t) as QueueColumnDef<WorkerJob>,
+    sharedFilenameColumnDef(t) as QueueColumnDef<WorkerJob>,
     {
       id: 'priority',
       accessorFn: (row) => row.priority ?? 0,
@@ -270,7 +299,7 @@ function buildTxtColumns({
         />
       ),
     },
-    sharedDurationColumnDef(t) as ColumnDef<WorkerJob>,
+    sharedDurationColumnDef(t) as QueueColumnDef<WorkerJob>,
     {
       accessorKey: 'chunk_count',
       header: t('table.chunks'),
@@ -299,8 +328,8 @@ function buildTxtColumns({
         />
       ),
     },
-    sharedSourcePathColumnDef(t) as ColumnDef<WorkerJob>,
-    sharedActionsColumnDef(onOpenArtifact, onViewError) as ColumnDef<WorkerJob>,
+    sharedSourcePathColumnDef(t) as QueueColumnDef<WorkerJob>,
+    sharedActionsColumnDef(onOpenArtifact, onViewError) as QueueColumnDef<WorkerJob>,
   ];
 }
 
@@ -313,11 +342,11 @@ function buildLlmColumns({
 }: Pick<
   BuildQueueJobsTableColumnsParams,
   't' | 'formatFinishedAt' | 'isTightTable' | 'onOpenArtifact' | 'onViewError'
->): ColumnDef<LlmJob>[] {
+>): QueueColumnDef<LlmJob>[] {
   return [
-    finishedAtColumnDef(t, formatFinishedAt, isTightTable) as ColumnDef<LlmJob>,
-    sharedStatusColumnDef(t) as ColumnDef<LlmJob>,
-    sharedFilenameColumnDef(t) as ColumnDef<LlmJob>,
+    finishedAtColumnDef(t, formatFinishedAt, isTightTable) as QueueColumnDef<LlmJob>,
+    sharedStatusColumnDef(t) as QueueColumnDef<LlmJob>,
+    sharedFilenameColumnDef(t) as QueueColumnDef<LlmJob>,
     {
       accessorKey: 'llm_profile',
       header: t('table.llmProfile'),
@@ -357,17 +386,17 @@ function buildLlmColumns({
         />
       ),
     },
-    sharedDurationColumnDef(t) as ColumnDef<LlmJob>,
-    sharedSourcePathColumnDef(t) as ColumnDef<LlmJob>,
-    sharedActionsColumnDef(onOpenArtifact, onViewError) as ColumnDef<LlmJob>,
+    sharedDurationColumnDef(t) as QueueColumnDef<LlmJob>,
+    sharedSourcePathColumnDef(t) as QueueColumnDef<LlmJob>,
+    sharedActionsColumnDef(onOpenArtifact, onViewError) as QueueColumnDef<LlmJob>,
   ];
 }
 
 export function buildQueueJobsTableColumns(
   params: BuildQueueJobsTableColumnsParams
-): ColumnDef<AnyJob>[] {
+): QueueColumnDef[] {
   if (params.mode === 'llm') {
-    return buildLlmColumns(params) as ColumnDef<AnyJob>[];
+    return buildLlmColumns(params) as QueueColumnDef[];
   }
-  return buildTxtColumns(params) as ColumnDef<AnyJob>[];
+  return buildTxtColumns(params) as QueueColumnDef[];
 }
