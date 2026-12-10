@@ -10,7 +10,7 @@ import {
   workerFetch,
 } from './workerApi';
 
-function registerSpyAndStub401Json(spy: ReturnType<typeof vi.fn>) {
+function registerSpyAndStub401Json(spy: () => void) {
   registerSessionUnauthorizedHandler(spy);
   vi.stubGlobal(
     'fetch',

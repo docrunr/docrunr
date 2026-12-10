@@ -1,9 +1,7 @@
 import type { AnyJob, LlmJob, WorkerJob } from '../../../services/workerApi.types';
 
 export type QueueRowAction =
-  | { kind: 'markdown'; path: string }
-  | { kind: 'json'; path: string }
-  | { kind: 'error' };
+  { kind: 'markdown'; path: string } | { kind: 'json'; path: string } | { kind: 'error' };
 
 function isWorkerJob(job: AnyJob): job is WorkerJob {
   return 'markdown_path' in job;
