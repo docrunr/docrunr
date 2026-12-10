@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import io
 import os
+import threading
 from pathlib import Path
 from typing import Any
 
+_converter_lock = threading.Lock()
 _docling_converter: Any = None
 _docling_pdf_converters: dict[bool, Any] = {}
 _markitdown_converter: Any = None
@@ -31,42 +33,49 @@ _OCR_UPSCALE = 2.0
 def get_docling_converter() -> Any:
     global _docling_converter  # noqa: PLW0603
     if _docling_converter is None:
-        from docling.document_converter import DocumentConverter
+        with _converter_lock:
+            if _docling_converter is None:
+                from docling.document_converter import DocumentConverter
 
-        _docling_converter = DocumentConverter()
+                _docling_converter = DocumentConverter()
     return _docling_converter
 
 
 def get_markitdown_converter() -> Any:
     global _markitdown_converter  # noqa: PLW0603
     if _markitdown_converter is None:
-        from markitdown import MarkItDown
+        with _converter_lock:
+            if _markitdown_converter is None:
+                from markitdown import MarkItDown
 
-        _markitdown_converter = MarkItDown()
+                _markitdown_converter = MarkItDown()
     return _markitdown_converter
 
 
 def get_docling_pdf_converter(*, ocr: bool = False) -> Any:
     converter = _docling_pdf_converters.get(ocr)
     if converter is None:
-        from docling.datamodel.base_models import InputFormat
-        from docling.datamodel.pipeline_options import (
-            PdfPipelineOptions,
-            TableFormerMode,
-            TableStructureOptions,
-        )
-        from docling.document_converter import DocumentConverter, PdfFormatOption
+        with _converter_lock:
+            converter = _docling_pdf_converters.get(ocr)
+            if converter is None:
+                from docling.datamodel.base_models import InputFormat
+                from docling.datamodel.pipeline_options import (
+                    PdfPipelineOptions,
+                    TableFormerMode,
+                    TableStructureOptions,
+                )
+                from docling.document_converter import DocumentConverter, PdfFormatOption
 
-        pipeline_options = PdfPipelineOptions(
-            do_ocr=ocr,
-            table_structure_options=TableStructureOptions(mode=TableFormerMode.FAST),
-        )
-        converter = DocumentConverter(
-            format_options={
-                InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options),
-            }
-        )
-        _docling_pdf_converters[ocr] = converter
+                pipeline_options = PdfPipelineOptions(
+                    do_ocr=ocr,
+                    table_structure_options=TableStructureOptions(mode=TableFormerMode.FAST),
+                )
+                converter = DocumentConverter(
+                    format_options={
+                        InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options),
+                    }
+                )
+                _docling_pdf_converters[ocr] = converter
     return converter
 
 

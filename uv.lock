@@ -893,7 +893,7 @@ standard = [
 
 [[package]]
 name = "docrunr"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "core" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -943,7 +943,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "docrunr-api"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "api" }
 dependencies = [
     { name = "docrunr-runtime" },
@@ -966,7 +966,7 @@ requires-dist = [
 
 [[package]]
 name = "docrunr-runtime"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "runtime" }
 dependencies = [
     { name = "boto3" },
@@ -981,7 +981,7 @@ requires-dist = [
 
 [[package]]
 name = "docrunr-worker"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "worker" }
 dependencies = [
     { name = "boto3" },
@@ -1017,7 +1017,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "docrunr-worker-llm"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "worker-llm" }
 dependencies = [
     { name = "boto3" },
@@ -1053,7 +1053,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "docrunr-workspace"
-version = "0.3.0"
+version = "0.3.1"
 source = { virtual = "." }
 dependencies = [
     { name = "docrunr" },

@@ -53,6 +53,28 @@ class TestDoclingPdfConverter:
             assert opts_true.do_ocr is True
             assert opts_true.table_structure_options.mode == TableFormerMode.FAST
 
+    def test_get_docling_pdf_converter_is_thread_safe(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import time
+        from concurrent.futures import ThreadPoolExecutor
+
+        monkeypatch.setattr("docrunr.parsers._converters._docling_pdf_converters", {})
+
+        def _slow_ctor(**_kwargs: object) -> object:
+            time.sleep(0.02)
+            return object()
+
+        with (
+            patch("docling.document_converter.DocumentConverter", side_effect=_slow_ctor) as mock_c,
+            patch("docling.document_converter.PdfFormatOption"),
+            ThreadPoolExecutor(max_workers=8) as pool,
+        ):
+            results = list(pool.map(lambda _: get_docling_pdf_converter(ocr=False), range(8)))
+
+        assert mock_c.call_count == 1
+        assert len({id(r) for r in results}) == 1
+
     def test_parse_pdf_with_docling_raises_on_empty(self, tmp_path: Path) -> None:
         sample = tmp_path / "empty.pdf"
         sample.write_bytes(b"%PDF-1.4\n")
