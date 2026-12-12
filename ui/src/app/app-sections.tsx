@@ -2,8 +2,8 @@ import {
   ActionIcon,
   Alert,
   Box,
+  Button,
   Group,
-  Menu,
   SegmentedControl,
   Stack,
   Text,
@@ -12,24 +12,22 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
-  IconChevronDown,
   IconList,
   IconLoader2,
   IconLogout,
-  IconMoon,
-  IconSun,
+  IconMenu2,
   IconUpload,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LangFlag } from '../components/flags/LangFlag';
+import { ColorSchemeSwitcher } from '../components/ColorSchemeSwitcher';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { useWorkerMode } from '../contexts/useWorkerMode';
 import { ProcessingOverview } from '../features/overview/components/ProcessingOverview';
 import { QueueJobsTable } from '../features/queue/components/QueueJobsTable';
 import { QueueThroughputChart } from '../features/queue/components/QueueThroughputChart';
 import { RabbitmqStatus } from '../features/queue/components/RabbitmqStatus';
 import { UploadModal } from '../features/uploads/components/UploadModal';
-import { LANG_STORAGE_KEY, SUPPORTED_LANGS, type UiLanguage } from '../i18n';
 import type { AnyJobsResponse } from '../services/workerApi.types';
 import { SidebarToggleIcon } from './sidebar-toggle-icon';
 import { useWorkerAuth } from './useWorkerAuth';
@@ -37,45 +35,48 @@ import { useWorkerAuth } from './useWorkerAuth';
 type AppMainToolbarProps = {
   sidebarOpened: boolean;
   onToggleSidebar: () => void;
-  isDarkScheme: boolean;
-  onToggleColorScheme: () => void;
+  mobileOpened: boolean;
+  onToggleMobile: () => void;
 };
 
 export function AppMainToolbar({
   sidebarOpened,
   onToggleSidebar,
-  isDarkScheme,
-  onToggleColorScheme,
+  mobileOpened,
+  onToggleMobile,
 }: AppMainToolbarProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { canFetchProtected, authEnabled, authenticated, logout } = useWorkerAuth();
   const { mode, setMode, isToggleable, envMode } = useWorkerMode();
   const [uploadOpened, setUploadOpened] = useState(false);
   const sidebarLabel = sidebarOpened ? t('sidebar.hide') : t('sidebar.show');
-  const themeLabel = isDarkScheme ? t('theme.switchToLight') : t('theme.switchToDark');
-  const resolved = (i18n.resolvedLanguage ?? i18n.language).split('-')[0]?.toLowerCase() ?? 'en';
-  const currentLang: UiLanguage = resolved === 'nl' ? 'nl' : 'en';
   const uploadBlocked = !canFetchProtected;
 
-  const applyLanguage = (lang: UiLanguage) => {
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // ignore
-    }
-    void i18n.changeLanguage(lang);
-  };
-
   return (
-    <Group justify="space-between" align="center">
-      <Group gap="sm" wrap="nowrap" align="center">
+    <Group justify="space-between" align="center" wrap="nowrap" className="appToolbar">
+      <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0 }}>
+        <ActionIcon
+          hiddenFrom="sm"
+          variant="subtle"
+          color="gray"
+          size="lg"
+          radius="sm"
+          aria-controls="docrunr-nav"
+          aria-expanded={mobileOpened}
+          aria-label={t('nav.toggleNavigation')}
+          onClick={onToggleMobile}
+        >
+          <IconMenu2 size={18} stroke={1.8} />
+        </ActionIcon>
         <Tooltip label={sidebarLabel} position="right" transitionProps={{ duration: 0 }}>
           <ActionIcon
             visibleFrom="sm"
             variant="subtle"
             color="gray"
             size="lg"
-            radius="md"
+            radius="sm"
+            aria-controls="docrunr-nav"
+            aria-expanded={sidebarOpened}
             aria-label={sidebarLabel}
             onClick={onToggleSidebar}
           >
@@ -109,17 +110,40 @@ export function AppMainToolbar({
           </Tooltip>
         )}
       </Group>
+
       <Group gap={6} wrap="nowrap" align="center">
         <Tooltip
           label={uploadBlocked ? t('auth.uploadRequiresLogin') : t('upload.title')}
-          position="left"
+          position="bottom"
+          disabled={!uploadBlocked}
+          transitionProps={{ duration: 0 }}
+        >
+          <Button
+            visibleFrom="xs"
+            variant="filled"
+            size="xs"
+            radius="sm"
+            leftSection={<IconUpload size={15} stroke={1.9} />}
+            disabled={uploadBlocked}
+            onClick={() => {
+              if (!uploadBlocked) {
+                setUploadOpened(true);
+              }
+            }}
+          >
+            {t('upload.firstStepUpload')}
+          </Button>
+        </Tooltip>
+        <Tooltip
+          label={uploadBlocked ? t('auth.uploadRequiresLogin') : t('upload.title')}
+          position="bottom"
           transitionProps={{ duration: 0 }}
         >
           <ActionIcon
-            variant="subtle"
-            color="gray"
+            hiddenFrom="xs"
+            variant="filled"
             size="lg"
-            radius="md"
+            radius="sm"
             aria-label={t('upload.title')}
             disabled={uploadBlocked}
             onClick={() => {
@@ -132,13 +156,14 @@ export function AppMainToolbar({
           </ActionIcon>
         </Tooltip>
         <UploadModal opened={uploadOpened} onClose={() => setUploadOpened(false)} />
+
         {authEnabled && authenticated ? (
-          <Tooltip label={t('auth.signOut')} position="left" transitionProps={{ duration: 0 }}>
+          <Tooltip label={t('auth.signOut')} position="bottom" transitionProps={{ duration: 0 }}>
             <ActionIcon
               variant="subtle"
               color="gray"
               size="lg"
-              radius="md"
+              radius="sm"
               aria-label={t('auth.signOut')}
               onClick={() => void logout()}
             >
@@ -146,70 +171,9 @@ export function AppMainToolbar({
             </ActionIcon>
           </Tooltip>
         ) : null}
-        <Menu position="bottom-start" transitionProps={{ duration: 0 }} withinPortal>
-          <Menu.Target>
-            <Tooltip
-              label={t('language.ariaLabel')}
-              position="left"
-              transitionProps={{ duration: 0 }}
-            >
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="lg"
-                radius="md"
-                aria-label={t('language.ariaLabel')}
-                aria-haspopup="menu"
-                styles={{
-                  root: {
-                    width: 'auto',
-                    paddingInline: 12,
-                  },
-                }}
-              >
-                <Group gap={6} wrap="nowrap" align="center">
-                  <LangFlag code={currentLang} height={14} />
-                  <IconChevronDown size={12} stroke={1.6} color="var(--mantine-color-dimmed)" />
-                </Group>
-              </ActionIcon>
-            </Tooltip>
-          </Menu.Target>
-          <Menu.Dropdown
-            p="sm"
-            styles={{
-              dropdown: {
-                minWidth: 180,
-              },
-            }}
-          >
-            {SUPPORTED_LANGS.map((code) => (
-              <Menu.Item key={code} px="sm" py={8} onClick={() => applyLanguage(code)}>
-                <Group gap="sm" wrap="nowrap" align="center">
-                  <LangFlag code={code} height={14} />
-                  <Text size="sm" lh={1.3} style={{ flex: 1 }}>
-                    {t(`language.${code}`)}
-                  </Text>
-                </Group>
-              </Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
-        <Tooltip label={themeLabel} position="left" transitionProps={{ duration: 0 }}>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="lg"
-            radius="md"
-            aria-label={themeLabel}
-            onClick={onToggleColorScheme}
-          >
-            {isDarkScheme ? (
-              <IconSun size={18} stroke={1.8} />
-            ) : (
-              <IconMoon size={18} stroke={1.8} />
-            )}
-          </ActionIcon>
-        </Tooltip>
+
+        <LanguageSwitcher />
+        <ColorSchemeSwitcher />
       </Group>
     </Group>
   );
@@ -255,13 +219,13 @@ function QueueView({
           isLoading={queueLoading && jobs.items.length === 0}
           error={
             queueError ? (
-              <Alert color="red" title={t('queue.refreshFailed')}>
+              <Alert color="red" variant="light" title={t('queue.refreshFailed')}>
                 {queueError}
               </Alert>
             ) : undefined
           }
           toolbarStart={
-            <Group gap="sm" wrap="nowrap" align="center" style={{ width: '100%', minWidth: 0 }}>
+            <Group gap="sm" wrap="wrap" align="center" style={{ width: '100%', minWidth: 0 }}>
               <TextInput
                 aria-label={t('queue.searchPlaceholder')}
                 placeholder={t('queue.searchPlaceholder')}
@@ -317,7 +281,11 @@ function QueueView({
                     onQueueStatusFilterChange(value as '' | 'ok' | 'error' | 'processing')
                   }
                 />
-                <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+                <Text
+                  size="xs"
+                  c="dimmed"
+                  style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+                >
                   {queueLoading && jobs.items.length === 0
                     ? '…'
                     : t('queue.jobCount', { count: jobs.total })}

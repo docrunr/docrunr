@@ -4,26 +4,21 @@ import ReactDOM from 'react-dom/client';
 import './i18n';
 import '@mantine/core/styles.css';
 import '@mantine/charts/styles.css';
-import { createTheme, defaultLoaders, Loader, MantineProvider } from '@mantine/core';
+import './styles/theme.css';
+import { localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
 import App from './app/App';
-import { RingLoader } from './components/RingLoader';
+import { COLOR_SCHEME_STORAGE_KEY, cssVariablesResolver, theme } from './lib/theme';
 
-const theme = createTheme({
-  primaryColor: 'dark',
-  components: {
-    Loader: Loader.extend({
-      defaultProps: {
-        loaders: { ...defaultLoaders, ring: RingLoader },
-        type: 'ring',
-        color: 'gray',
-      },
-    }),
-  },
-});
+const colorSchemeManager = localStorageColorSchemeManager({ key: COLOR_SCHEME_STORAGE_KEY });
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider
+      colorSchemeManager={colorSchemeManager}
+      cssVariablesResolver={cssVariablesResolver}
+      defaultColorScheme="auto"
+      theme={theme}
+    >
       <App />
     </MantineProvider>
   </React.StrictMode>

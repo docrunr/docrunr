@@ -1,5 +1,4 @@
-import { Center, Loader, useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
+import { Center, Loader } from '@mantine/core';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { WorkerModeProvider } from '../contexts/WorkerModeContext';
 import { useWorkerMode } from '../contexts/useWorkerMode';
@@ -54,9 +53,6 @@ function AppBody() {
   const [queueLoading, setQueueLoading] = useState(false);
   const [queueError, setQueueError] = useState<string | null>(null);
   const [queueRabbitmq, setQueueRabbitmq] = useState<string | null>(null);
-  const { setColorScheme } = useMantineColorScheme();
-  const computedColorScheme = useComputedColorScheme('light');
-  const isNarrowViewport = useMediaQuery('(max-width: 48em)') ?? false;
   const { status, authEnabled, authenticated, canFetchProtected } = useWorkerAuth();
   const { mode } = useWorkerMode();
 
@@ -69,7 +65,6 @@ function AppBody() {
   }, [canFetchProtected]);
 
   const activeSection = useMemo(() => sectionFromPathname(pathname), [pathname]);
-  const sidebarOpened = isNarrowViewport ? false : desktopSidebarOpened;
 
   useLayoutEffect(() => {
     if (!isKnownAppPath(window.location.pathname)) {
@@ -101,15 +96,12 @@ function AppBody() {
   }, []);
 
   const onToggleSidebar = useCallback(() => {
-    if (isNarrowViewport) {
-      return;
-    }
     setDesktopSidebarOpened((prev) => {
       const next = !prev;
       writeStoredSidebarOpened(next);
       return next;
     });
-  }, [isNarrowViewport]);
+  }, []);
 
   usePolling(
     activeSection === 'queue',
@@ -168,10 +160,8 @@ function AppBody() {
     <AppShellLayout
       activeSection={activeSection}
       onNavigate={onNavigate}
-      sidebarOpened={sidebarOpened}
+      sidebarOpened={desktopSidebarOpened}
       onToggleSidebar={onToggleSidebar}
-      isDarkScheme={computedColorScheme === 'dark'}
-      onToggleColorScheme={() => setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')}
     >
       <AppSectionContent
         activeSection={activeSection}

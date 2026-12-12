@@ -14,7 +14,7 @@ type QueueThroughputChartProps = {
 export function QueueThroughputChart({ jobs, mode }: QueueThroughputChartProps) {
   const { t } = useTranslation();
   const computedColorScheme = useComputedColorScheme('light');
-  const sparklineColor = computedColorScheme === 'dark' ? 'gray.3' : 'gray.7';
+  const sparklineColor = computedColorScheme === 'dark' ? 'vermilion.5' : 'vermilion.6';
   const tooltipKey = mode === 'llm' ? 'tooltip.embedded' : 'tooltip.processed';
 
   const renderProcessedTooltip = useCallback(
@@ -25,8 +25,8 @@ export function QueueThroughputChart({ jobs, mode }: QueueThroughputChartProps) 
       const raw = payload[0]?.value;
       const count = typeof raw === 'number' && Number.isFinite(raw) ? Math.round(raw) : 0;
       return (
-        <Paper withBorder shadow="md" p="xs" radius="md">
-          <Text size="sm" fw={700}>
+        <Paper withBorder shadow="xs" p="xs" radius="sm">
+          <Text size="sm" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
             {t(tooltipKey, { count })}
           </Text>
         </Paper>
@@ -54,7 +54,8 @@ export function QueueThroughputChart({ jobs, mode }: QueueThroughputChartProps) 
           data={chartData}
           dataKey="i"
           curveType="monotone"
-          withGradient
+          withGradient={false}
+          fillOpacity={0.14}
           withXAxis={false}
           withYAxis={false}
           withDots={false}

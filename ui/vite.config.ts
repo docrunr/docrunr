@@ -37,7 +37,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
   server: {
     // Listen on IPv4 and IPv6 so both http://127.0.0.1:5173 and http://localhost:5173 work.

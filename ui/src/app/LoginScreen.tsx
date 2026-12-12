@@ -1,6 +1,10 @@
-import { Button, Center, Paper, PasswordInput, Stack, Text, Title } from '@mantine/core';
-import { type SubmitEvent, useState } from 'react';
+import { Alert, Box, Button, Group, PasswordInput, Stack, Text, Title } from '@mantine/core';
+import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrandMark } from '../components/brand/BrandMark';
+import { ColorSchemeSwitcher } from '../components/ColorSchemeSwitcher';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import styles from './LoginScreen.module.css';
 import { useWorkerAuth } from './useWorkerAuth';
 
 export function LoginScreen() {
@@ -10,7 +14,7 @@ export function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
     setError(null);
@@ -31,16 +35,32 @@ export function LoginScreen() {
   };
 
   return (
-    <Center mih="100vh" p="md">
-      <Paper shadow="md" p="xl" radius="md" maw={400} w="100%">
+    <Box className={styles.wrapper}>
+      <Group className={styles.controls} gap="xs">
+        <LanguageSwitcher />
+        <ColorSchemeSwitcher />
+      </Group>
+
+      <Box className={styles.card} component="main">
+        <Box className={styles.header}>
+          <BrandMark name="DocRunr" iconSize={24} />
+          <div>
+            <Title fz="1.375rem" fw={700} lh={1.25} order={1}>
+              {t('auth.title')}
+            </Title>
+            <Text size="sm" c="dimmed" mt={6}>
+              {t('auth.subtitle')}
+            </Text>
+          </div>
+        </Box>
+
         <form onSubmit={onSubmit}>
           <Stack gap="md">
-            <div>
-              <Title order={3}>{t('auth.title')}</Title>
-              <Text size="sm" c="dimmed" mt={6}>
-                {t('auth.subtitle')}
-              </Text>
-            </div>
+            {error ? (
+              <Alert color="red" variant="light">
+                {error}
+              </Alert>
+            ) : null}
             <PasswordInput
               label={t('auth.passwordLabel')}
               placeholder={t('auth.passwordPlaceholder')}
@@ -50,17 +70,12 @@ export function LoginScreen() {
               disabled={busy}
               autoFocus
             />
-            {error ? (
-              <Text size="sm" c="red">
-                {error}
-              </Text>
-            ) : null}
             <Button type="submit" loading={busy} fullWidth>
               {t('auth.signIn')}
             </Button>
           </Stack>
         </form>
-      </Paper>
-    </Center>
+      </Box>
+    </Box>
   );
 }

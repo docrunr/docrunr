@@ -32,15 +32,15 @@ const SIDEBAR_KEY = 'docrunr.sidebar.opened';
 
 export function readStoredSidebarOpened(): boolean {
   if (typeof localStorage === 'undefined') {
-    return false;
+    return true;
   }
   try {
     const raw = localStorage.getItem(SIDEBAR_KEY);
     if (raw === 'true') return true;
     if (raw === 'false') return false;
-    return false;
+    return true;
   } catch {
-    return false;
+    return true;
   }
 }
 

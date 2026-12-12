@@ -1,16 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Box,
-  Divider,
-  Group,
-  Paper,
-  Stack,
-  Text,
-  Title,
-  useComputedColorScheme,
-  useMantineTheme,
-} from '@mantine/core';
+import { Box, Divider, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { AreaChart } from '@mantine/charts';
 import type { TooltipContentProps } from 'recharts';
@@ -18,6 +8,7 @@ import { FileTypeIcon } from '../../../components/icons/FileTypeIcon';
 import { mergeMimeCountsByExtension } from '../../../utils/mime-types';
 
 const MIME_ROWS_MAX = 8;
+
 function formatSparkBucketValue(v: unknown): string {
   if (typeof v === 'number' && Number.isFinite(v)) {
     return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1);
@@ -40,7 +31,7 @@ type StatCardProps = {
   topRight?: string;
   /** Sparkline data points */
   sparklineData: number[];
-  /** Mantine color for the area chart @default "gray.5" */
+  /** Mantine color for the area chart @default "gray.6" */
   sparklineColor?: string;
   /** Override default sparkline tooltip number formatting */
   sparkTooltipFormat?: (value: unknown) => string;
@@ -56,17 +47,13 @@ export function StatCard({
   valueLabel,
   topRight,
   sparklineData,
-  sparklineColor = 'gray.5',
+  sparklineColor = 'gray.6',
   sparkTooltipFormat,
   sparkBucketMimeCounts,
 }: StatCardProps) {
   const { t } = useTranslation();
-  const theme = useMantineTheme();
-  const colorScheme = useComputedColorScheme('light');
   const { ref: sparklineContainerRef, width: sparklineContainerWidth } =
     useElementSize<HTMLDivElement>();
-  const tooltipSurface = colorScheme === 'dark' ? theme.colors.dark[7] : theme.white;
-  const tooltipBorderColor = colorScheme === 'dark' ? theme.colors.dark[4] : theme.colors.gray[3];
 
   const chartData = useMemo(
     () => sparklineData.map((v, idx) => ({ i: idx, value: v })),
@@ -95,16 +82,15 @@ export function StatCard({
 
       return (
         <Paper
-          shadow="md"
+          shadow="xs"
           p="sm"
-          radius="md"
+          radius="sm"
           withBorder
           maw={220}
           styles={{
             root: {
-              backgroundColor: tooltipSurface,
-              borderColor: tooltipBorderColor,
-              boxShadow: theme.shadows.md,
+              backgroundColor: 'var(--dr-bg-elevated)',
+              borderColor: 'var(--dr-border)',
               position: 'relative',
               zIndex: 2,
               isolation: 'isolate',
@@ -112,7 +98,7 @@ export function StatCard({
           }}
         >
           <Stack gap={0}>
-            <Text fw={700} size="sm" lh={1.2}>
+            <Text fw={700} size="sm" lh={1.2} style={{ fontVariantNumeric: 'tabular-nums' }}>
               {format(raw)}
             </Text>
             {mimeRows.length > 0 && (
@@ -134,7 +120,12 @@ export function StatCard({
                       <Text size="xs" fw={500} tt="lowercase" style={{ flex: 1, minWidth: 0 }}>
                         {ext}
                       </Text>
-                      <Text size="xs" fw={600} c="dimmed" style={{ flexShrink: 0 }}>
+                      <Text
+                        size="xs"
+                        fw={600}
+                        c="dimmed"
+                        style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
+                      >
                         {count}
                       </Text>
                     </Group>
@@ -151,14 +142,7 @@ export function StatCard({
         </Paper>
       );
     },
-    [
-      sparkTooltipFormat,
-      sparkBucketMimeCounts,
-      tooltipSurface,
-      tooltipBorderColor,
-      theme.shadows.md,
-      t,
-    ]
+    [sparkTooltipFormat, sparkBucketMimeCounts, t]
   );
 
   return (
@@ -168,7 +152,15 @@ export function StatCard({
         <Group justify="space-between" align="center">
           <Group gap={8} align="center">
             {icon && (
-              <span style={{ fontSize: 16, lineHeight: 1, display: 'flex', alignItems: 'center' }}>
+              <span
+                style={{
+                  fontSize: 16,
+                  lineHeight: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  color: 'var(--mantine-color-dimmed)',
+                }}
+              >
                 {icon}
               </span>
             )}
@@ -193,7 +185,9 @@ export function StatCard({
         {/* Value + chart row */}
         <Group justify="space-between" align="flex-end" mt={4} wrap="nowrap">
           <Group gap={8} align="baseline">
-            <Title order={2}>{value}</Title>
+            <Title order={2} style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {value}
+            </Title>
             {valueLabel && (
               <Text size="sm" c="dimmed" fw={500}>
                 {valueLabel}
@@ -218,7 +212,8 @@ export function StatCard({
                 data={chartData}
                 dataKey="i"
                 curveType="monotone"
-                withGradient
+                withGradient={false}
+                fillOpacity={0.14}
                 withXAxis={false}
                 withYAxis={false}
                 withDots={false}

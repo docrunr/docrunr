@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@mantine/hooks';
-import {
-  NativeSelect,
-  Pagination,
-  Stack,
-  useComputedColorScheme,
-  useMantineTheme,
-} from '@mantine/core';
+import { NativeSelect, Pagination, Stack } from '@mantine/core';
 import {
   type PaginationState,
   SortingState,
@@ -113,9 +107,7 @@ export function QueueJobsTable({
     (value: string | undefined) => formatJobFinishedAt(value, dateLocale, t('table.timeEmpty')),
     [dateLocale, t]
   );
-  const theme = useMantineTheme();
-  const colorScheme = useComputedColorScheme('light');
-  const tableBorderColor = colorScheme === 'dark' ? theme.colors.dark[4] : theme.colors.gray[3];
+  const tableBorderColor = 'var(--dr-divider)';
 
   const [sorting, setSorting] = useState<SortingState>([{ id: 'sort_time', desc: true }]);
   const [pagination, setPagination] = useState<PaginationState>(readStoredPagination);

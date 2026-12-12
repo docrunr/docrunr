@@ -1,10 +1,12 @@
-import { ActionIcon, AppShell, Stack, Tooltip } from '@mantine/core';
+import { AppShell, Box, NavLink, Stack, Tooltip, UnstyledButton } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { IconFileDescription, IconInfoCircle, IconLayoutDashboard } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AboutModal } from '../features/about/components/AboutModal';
+import { BrandMark } from '../components/brand/BrandMark';
 import { DocRunrLogo } from '../components/brand/DocRunrLogo';
+import { AboutModal } from '../features/about/components/AboutModal';
 import { AppMainToolbar, type AppSectionId } from './app-sections';
 import './App.css';
 
@@ -14,26 +16,44 @@ type MainNavItem = {
   icon: typeof IconLayoutDashboard | typeof IconFileDescription;
 };
 
-type NavbarLinkProps = {
+type SidebarNavItemProps = {
   icon: typeof IconLayoutDashboard | typeof IconFileDescription | typeof IconInfoCircle;
   label: string;
   active?: boolean;
+  collapsed: boolean;
   onClick: () => void;
 };
 
-function NavbarLink({ icon: Icon, label, active = false, onClick }: NavbarLinkProps) {
+function SidebarNavItem({
+  icon: Icon,
+  label,
+  active = false,
+  collapsed,
+  onClick,
+}: SidebarNavItemProps) {
   return (
-    <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
-      <ActionIcon
-        variant={active ? 'light' : 'subtle'}
-        color="gray"
-        size={48}
-        radius="md"
-        aria-label={label}
+    <Tooltip label={label} position="right" disabled={!collapsed} transitionProps={{ duration: 0 }}>
+      <NavLink
+        component="button"
+        type="button"
+        label={collapsed ? undefined : label}
+        leftSection={<Icon size={18} stroke={1.7} />}
+        active={active}
         onClick={onClick}
-      >
-        <Icon size={20} stroke={1.8} />
-      </ActionIcon>
+        aria-label={collapsed ? label : undefined}
+        aria-current={active ? 'page' : undefined}
+        p={collapsed ? 'sm' : undefined}
+        style={{ borderRadius: 'var(--mantine-radius-sm)' }}
+        styles={
+          collapsed
+            ? {
+                root: { justifyContent: 'center' },
+                section: { marginInlineEnd: 0, marginInlineStart: 0 },
+                body: { display: 'none' },
+              }
+            : undefined
+        }
+      />
     </Tooltip>
   );
 }
@@ -43,8 +63,6 @@ type AppShellLayoutProps = {
   onNavigate: (section: AppSectionId) => void;
   sidebarOpened: boolean;
   onToggleSidebar: () => void;
-  isDarkScheme: boolean;
-  onToggleColorScheme: () => void;
   children: ReactNode;
 };
 
@@ -53,12 +71,12 @@ export function AppShellLayout({
   onNavigate,
   sidebarOpened,
   onToggleSidebar,
-  isDarkScheme,
-  onToggleColorScheme,
   children,
 }: AppShellLayoutProps) {
   const { t } = useTranslation();
   const [aboutOpened, setAboutOpened] = useState(false);
+  const [mobileOpened, { toggle: toggleMobile, close: closeMobile }] = useDisclosure(false);
+
   const mainNavItems = useMemo<MainNavItem[]>(
     () => [
       { id: 'overview', label: t('nav.overview'), icon: IconLayoutDashboard },
@@ -67,52 +85,83 @@ export function AppShellLayout({
     [t]
   );
 
+  const collapsed = !sidebarOpened && !mobileOpened;
+  const sidebarWidth = sidebarOpened ? 236 : 72;
+
+  const handleNavigate = (section: AppSectionId) => {
+    onNavigate(section);
+    closeMobile();
+  };
+
   return (
     <AppShell
       navbar={{
-        width: 88,
+        width: sidebarWidth,
         breakpoint: 'sm',
-        collapsed: { mobile: true, desktop: !sidebarOpened },
+        collapsed: { mobile: !mobileOpened },
       }}
       padding="md"
     >
-      <AppShell.Navbar p="md" className="appNavbar">
+      <AppShell.Navbar
+        id="docrunr-nav"
+        px={collapsed ? 'xs' : 'md'}
+        py="md"
+        className="appNavbar"
+        style={{ transition: 'width 200ms ease' }}
+      >
         <AppShell.Section className="sidebarBrandSection">
-          <Tooltip label={t('nav.overview')} position="right" transitionProps={{ duration: 0 }}>
-            <ActionIcon
-              variant={activeSection === 'overview' ? 'light' : 'subtle'}
-              color="gray"
-              size={48}
-              radius="md"
+          <Tooltip
+            label="DocRunr"
+            position="right"
+            disabled={!collapsed}
+            transitionProps={{ duration: 0 }}
+          >
+            <UnstyledButton
+              type="button"
+              className="sidebarBrandButton"
               aria-label={t('nav.overview')}
-              onClick={() => onNavigate('overview')}
+              onClick={() => handleNavigate('overview')}
+              style={{
+                justifyContent: collapsed ? 'center' : 'flex-start',
+              }}
             >
-              <DocRunrLogo className="sidebarBrandImage" />
-            </ActionIcon>
+              {collapsed ? (
+                <Box style={{ color: 'var(--mantine-color-text)', display: 'flex' }}>
+                  <DocRunrLogo style={{ width: 22, height: 22, display: 'block' }} />
+                </Box>
+              ) : (
+                <BrandMark name="DocRunr" iconSize={22} />
+              )}
+            </UnstyledButton>
           </Tooltip>
         </AppShell.Section>
 
         <AppShell.Section grow>
-          <Stack gap="sm" align="center" className="sidebarNavStack">
+          <Stack gap={4} className="sidebarNavStack">
             {mainNavItems.map((item) => (
-              <NavbarLink
+              <SidebarNavItem
                 key={item.id}
                 icon={item.icon}
                 label={item.label}
                 active={item.id === activeSection}
-                onClick={() => onNavigate(item.id)}
+                collapsed={collapsed}
+                onClick={() => handleNavigate(item.id)}
               />
             ))}
           </Stack>
         </AppShell.Section>
 
-        <AppShell.Section>
-          <Stack gap="sm" align="center" className="sidebarFooterStack">
-            <NavbarLink
+        <AppShell.Section className="sidebarFooterSection">
+          <Stack gap={4} className="sidebarFooterStack">
+            <SidebarNavItem
               icon={IconInfoCircle}
               label={t('nav.about')}
               active={aboutOpened}
-              onClick={() => setAboutOpened(true)}
+              collapsed={collapsed}
+              onClick={() => {
+                setAboutOpened(true);
+                closeMobile();
+              }}
             />
             <AboutModal opened={aboutOpened} onClose={() => setAboutOpened(false)} />
           </Stack>
@@ -120,12 +169,12 @@ export function AppShellLayout({
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <Stack gap="xl" mih="calc(100vh - calc(var(--mantine-spacing-md) * 2))">
+        <Stack gap="lg" mih="calc(100vh - calc(var(--mantine-spacing-md) * 2))">
           <AppMainToolbar
             sidebarOpened={sidebarOpened}
             onToggleSidebar={onToggleSidebar}
-            isDarkScheme={isDarkScheme}
-            onToggleColorScheme={onToggleColorScheme}
+            mobileOpened={mobileOpened}
+            onToggleMobile={toggleMobile}
           />
           {children}
         </Stack>

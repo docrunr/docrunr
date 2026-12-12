@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Group, Loader, Modal, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
+import { Code, Group, Loader, Modal, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
 import {
   type Header,
   type Row,
@@ -123,18 +123,11 @@ export function QueueJobsTableModals({
         size="lg"
       >
         {errorModalJob?.error?.trim() ? (
-          <Text
-            size="sm"
-            component="pre"
-            style={{
-              margin: 0,
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word',
-              fontFamily: 'var(--mantine-font-family-monospace)',
-            }}
-          >
-            {errorModalJob.error}
-          </Text>
+          <ScrollArea.Autosize mah={360} type="auto">
+            <Code block style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              {errorModalJob.error}
+            </Code>
+          </ScrollArea.Autosize>
         ) : (
           <Text size="sm" c="dimmed">
             {t('table.errorEmpty')}
@@ -240,8 +233,7 @@ export function QueueJobsTableDataSection({
         <Paper
           withBorder
           radius="md"
-          px="xs"
-          py="xs"
+          p={0}
           style={{
             overflow: 'hidden',
             width: '100%',
@@ -253,9 +245,9 @@ export function QueueJobsTableDataSection({
             styles={{ viewport: { maxWidth: '100%' } }}
           >
             <Table
-              striped
               highlightOnHover
-              withRowBorders={false}
+              highlightOnHoverColor="var(--dr-bg-soft)"
+              withRowBorders
               horizontalSpacing="sm"
               verticalSpacing="sm"
               styles={{
@@ -263,14 +255,19 @@ export function QueueJobsTableDataSection({
                   width: '100%',
                   tableLayout: isTightTable ? 'auto' : 'fixed',
                 },
+                thead: {
+                  backgroundColor: 'var(--dr-bg-soft)',
+                },
                 th: {
                   borderTop: 'none',
                   borderLeft: 'none',
                   borderRight: 'none',
                   borderBottom: `1px solid ${tableBorderColor}`,
+                  color: 'var(--dr-text-secondary)',
+                  fontWeight: 600,
                 },
-                td: {
-                  border: 'none',
+                tr: {
+                  borderColor: tableBorderColor,
                 },
               }}
             >

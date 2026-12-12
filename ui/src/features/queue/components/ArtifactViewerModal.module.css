@@ -1,4 +1,4 @@
-/* Viewer shell: Mantine surfaces + scroll + Prism-friendly code blocks */
+/* Viewer shell: Atlas Mantine surfaces + scroll + Prism-friendly code blocks */
 
 .shell {
   display: flex;
@@ -18,17 +18,17 @@
   min-height: 200px;
   overflow: auto;
   border-radius: var(--mantine-radius-md);
-  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  border: 1px solid var(--dr-border);
+  background: var(--dr-bg-soft);
 }
 
 /*
- * Prism injects .token-* spans; theme CSS was loaded async and often missed the first highlight pass.
- * Scope colors under .scrollSurface so they apply to JSON, markdown Preview fences, and Raw — using Mantine palette tokens.
+ * Prism injects .token-* spans; scope colors under .scrollSurface so they apply
+ * to JSON, markdown Preview fences, and Raw in both Atlas light and dark modes.
  */
 .scrollSurface :global(code[class*='language-']),
 .scrollSurface :global(pre[class*='language-']) {
-  color: light-dark(var(--mantine-color-dark-7), var(--mantine-color-gray-2));
+  color: var(--mantine-color-text);
   background: transparent;
   text-shadow: none;
   font-family: var(--mantine-font-family-monospace);
@@ -39,72 +39,72 @@
 .scrollSurface :global(.token.prolog),
 .scrollSurface :global(.token.doctype),
 .scrollSurface :global(.token.cdata) {
-  color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-gray-5));
+  color: var(--mantine-color-dimmed);
   font-style: italic;
 }
 
 .scrollSurface :global(.token.punctuation) {
-  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-gray-4));
+  color: var(--dr-text-secondary);
 }
 
 .scrollSurface :global(.token.namespace) {
   opacity: 0.85;
 }
 
-/* JSON + general code */
+/* JSON + general code — high contrast on both #EFEAE0 (light) and #292621 (dark) */
 .scrollSurface :global(.token.property) {
-  color: light-dark(var(--mantine-color-blue-9), var(--mantine-color-blue-3));
+  color: light-dark(#1d4e89, #8cc4ff);
 }
 
 .scrollSurface :global(.token.string),
 .scrollSurface :global(.token.char),
 .scrollSurface :global(.token.attr-value),
 .scrollSurface :global(.token.inserted) {
-  color: light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-3));
+  color: light-dark(#0f6b4a, #6ee7b7);
 }
 
 .scrollSurface :global(.token.number) {
-  color: light-dark(var(--mantine-color-orange-8), var(--mantine-color-orange-4));
+  color: light-dark(#ae310e, #ffa58a);
 }
 
 .scrollSurface :global(.token.boolean) {
-  color: light-dark(var(--mantine-color-violet-8), var(--mantine-color-violet-3));
+  color: light-dark(#6b3fa0, #c4b5fd);
 }
 
 .scrollSurface :global(.token.keyword),
 .scrollSurface :global(.token.constant),
 .scrollSurface :global(.token.symbol) {
-  color: light-dark(var(--mantine-color-grape-8), var(--mantine-color-grape-3));
+  color: light-dark(#8b2c6b, #f0abfc);
 }
 
 .scrollSurface :global(.token.operator),
 .scrollSurface :global(.token.entity),
 .scrollSurface :global(.token.url) {
-  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-gray-4));
+  color: var(--dr-text-secondary);
 }
 
 .scrollSurface :global(.token.tag),
 .scrollSurface :global(.token.selector) {
-  color: light-dark(var(--mantine-color-cyan-9), var(--mantine-color-cyan-3));
+  color: light-dark(#0e6073, #67e8f9);
 }
 
 .scrollSurface :global(.token.attr-name) {
-  color: light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-4));
+  color: light-dark(#1d4e89, #93c5fd);
 }
 
 .scrollSurface :global(.token.function),
 .scrollSurface :global(.token.class-name) {
-  color: light-dark(var(--mantine-color-indigo-8), var(--mantine-color-indigo-3));
+  color: light-dark(#3b429f, #a5b4fc);
 }
 
 .scrollSurface :global(.token.regex),
 .scrollSurface :global(.token.important) {
-  color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4));
+  color: light-dark(#a61e22, #fca5a5);
 }
 
 .scrollSurface :global(.token.variable),
 .scrollSurface :global(.token.parameter) {
-  color: light-dark(var(--mantine-color-dark-6), var(--mantine-color-gray-3));
+  color: var(--mantine-color-text);
 }
 
 .scrollSurface :global(.token.bold) {
@@ -120,7 +120,7 @@
   padding: var(--mantine-spacing-md);
   font-size: var(--mantine-font-size-sm);
   line-height: 1.65;
-  color: inherit;
+  color: var(--mantine-color-text);
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
@@ -132,6 +132,7 @@
   margin-top: 1.1em;
   margin-bottom: 0.45em;
   font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.25;
   color: inherit;
 }
@@ -163,20 +164,24 @@
 .prose :global(blockquote) {
   margin: 0.75em 0;
   padding: 0.35em 0 0.35em 0.85em;
-  border-left: 3px solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
-  opacity: 0.92;
+  border-left: 3px solid var(--dr-border);
+  color: var(--dr-text-secondary);
 }
 
 .prose :global(a) {
-  color: var(--mantine-color-blue-filled);
+  color: var(--mantine-color-anchor);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.prose :global(a:hover) {
+  color: var(--dr-anchor-hover);
 }
 
 .prose :global(hr) {
   margin: 1em 0;
   border: none;
-  border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-top: 1px solid var(--dr-divider);
 }
 
 .prose :global(table) {
@@ -188,9 +193,14 @@
 
 .prose :global(th),
 .prose :global(td) {
-  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border: 1px solid var(--dr-divider);
   padding: 0.35em 0.5em;
   text-align: left;
+}
+
+.prose :global(th) {
+  background: var(--dr-bg-alt);
+  font-weight: 600;
 }
 
 .prose :global(pre) {
@@ -198,8 +208,8 @@
   padding: var(--mantine-spacing-sm);
   overflow-x: auto;
   border-radius: var(--mantine-radius-sm);
-  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
-  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  background: var(--dr-bg-elevated);
+  border: 1px solid var(--dr-divider);
 }
 
 .prose :global(pre code) {
@@ -216,7 +226,8 @@
   font-size: 0.9em;
   padding: 0.1em 0.35em;
   border-radius: var(--mantine-radius-xs);
-  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  background: var(--dr-bg-elevated);
+  border: 1px solid var(--dr-divider);
 }
 
 /* Raw / JSON single block */
@@ -264,8 +275,8 @@
   overflow: auto;
   padding: var(--mantine-spacing-xs);
   border-radius: var(--mantine-radius-md);
-  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  border: 1px solid var(--dr-border);
+  background: var(--dr-bg-soft);
   display: flex;
   flex-direction: column;
   gap: var(--mantine-spacing-sm);
@@ -275,7 +286,7 @@
 .chunkCard {
   min-width: 0;
   flex-shrink: 0;
-  background: light-dark(var(--mantine-color-body), var(--mantine-color-dark-7));
+  background: var(--dr-bg-elevated);
 }
 
 .chunkSectionPath {

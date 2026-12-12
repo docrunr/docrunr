@@ -429,8 +429,8 @@ export function ProcessingOverview() {
       const raw = payload[0]?.value;
       const pct = typeof raw === 'number' && Number.isFinite(raw) ? Math.round(raw) : 0;
       return (
-        <Paper withBorder shadow="md" p="xs" radius="md">
-          <Text size="sm" fw={700}>
+        <Paper withBorder shadow="xs" p="xs" radius="sm">
+          <Text size="sm" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
             {t('overview.cpuTooltip', { pct })}
           </Text>
         </Paper>
@@ -440,23 +440,25 @@ export function ProcessingOverview() {
   );
 
   const computedColorScheme = useComputedColorScheme('light');
-  const sparklineColor = computedColorScheme === 'dark' ? 'gray.4' : 'gray.6';
+  const primarySeriesColor = computedColorScheme === 'dark' ? 'vermilion.5' : 'vermilion.6';
+  const errorSeriesColor = computedColorScheme === 'dark' ? 'red.5' : 'red.6';
+  const neutralSparklineColor = computedColorScheme === 'dark' ? 'gray.4' : 'gray.6';
   const heatmapColors =
     computedColorScheme === 'dark'
       ? [
-          'var(--mantine-color-dark-6)',
-          'var(--mantine-color-dark-4)',
-          'var(--mantine-color-gray-6)',
-          'var(--mantine-color-gray-4)',
+          'var(--dr-bg-soft)',
+          'var(--mantine-color-vermilion-9)',
+          'var(--mantine-color-vermilion-7)',
+          'var(--mantine-color-vermilion-5)',
         ]
       : [
-          'var(--mantine-color-gray-2)',
-          'var(--mantine-color-gray-4)',
-          'var(--mantine-color-gray-6)',
-          'var(--mantine-color-gray-8)',
+          'var(--dr-bg-soft)',
+          'var(--mantine-color-vermilion-2)',
+          'var(--mantine-color-vermilion-4)',
+          'var(--mantine-color-vermilion-6)',
         ];
   const cpuHistory = useMemo(() => overview?.cpu.history ?? [], [overview]);
-  const cpuSparklineColor = computedColorScheme === 'dark' ? 'gray.3' : 'gray.7';
+  const cpuSparklineColor = primarySeriesColor;
   const heatmapLegendRanges = useMemo(
     () =>
       processedHeatmapPeak <= 0
@@ -485,8 +487,16 @@ export function ProcessingOverview() {
       startValue: number,
       endValue: number
     ) => {
-      if (baseSeries.length === 0 || startValue === endValue) {
-        setAnimatedCpuChartData(baseSeries);
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (baseSeries.length === 0 || startValue === endValue || prefersReducedMotion) {
+        setAnimatedCpuChartData(
+          baseSeries.length === 0
+            ? baseSeries
+            : [...baseSeries.slice(0, -1), { ...baseSeries[baseSeries.length - 1], cpu: endValue }]
+        );
         return undefined;
       }
 
@@ -650,7 +660,7 @@ export function ProcessingOverview() {
             valueLabel={t('overview.total')}
             subtitle={processedChartDescription}
             sparklineData={processedSparkline}
-            sparklineColor={sparklineColor}
+            sparklineColor={primarySeriesColor}
             sparkBucketMimeCounts={processedGroupByBucket}
           />
 
@@ -664,7 +674,7 @@ export function ProcessingOverview() {
               timeRange,
               () => 1
             )}
-            sparklineColor={sparklineColor}
+            sparklineColor={errorSeriesColor}
           />
 
           <StatCard
@@ -677,7 +687,7 @@ export function ProcessingOverview() {
               timeRange,
               (j) => j.duration_seconds
             )}
-            sparklineColor={sparklineColor}
+            sparklineColor={neutralSparklineColor}
           />
 
           {mode === 'txt' && (
@@ -687,7 +697,7 @@ export function ProcessingOverview() {
               value={Math.round(avgTokensInRange).toLocaleString()}
               subtitle={avgMetricSubtitle}
               sparklineData={avgTokensSparkline}
-              sparklineColor={sparklineColor}
+              sparklineColor={neutralSparklineColor}
               sparkTooltipFormat={(v) =>
                 typeof v === 'number' && Number.isFinite(v) ? Math.round(v).toLocaleString() : ''
               }
@@ -701,7 +711,7 @@ export function ProcessingOverview() {
               value={avgChunksInRange.toFixed(1)}
               subtitle={avgMetricSubtitle}
               sparklineData={getTimeBucketAverages(overviewJobs, timeRange, (j) => j.chunk_count)}
-              sparklineColor={sparklineColor}
+              sparklineColor={neutralSparklineColor}
             />
           )}
 
@@ -714,7 +724,7 @@ export function ProcessingOverview() {
               }
               subtitle={avgMetricSubtitle}
               sparklineData={avgFileSizeSparkline}
-              sparklineColor={sparklineColor}
+              sparklineColor={neutralSparklineColor}
               sparkTooltipFormat={(v) =>
                 typeof v === 'number' && Number.isFinite(v) ? formatFileSize(Math.round(v)) : ''
               }
@@ -833,10 +843,7 @@ export function ProcessingOverview() {
                                 height: HEATMAP_RECT_SIZE,
                                 borderRadius: HEATMAP_RECT_RADIUS,
                                 backgroundColor,
-                                border:
-                                  computedColorScheme === 'dark'
-                                    ? '1px solid var(--mantine-color-dark-4)'
-                                    : '1px solid var(--mantine-color-gray-2)',
+                                border: '1px solid var(--dr-divider)',
                                 boxSizing: 'border-box',
                               }}
                             />
@@ -902,10 +909,7 @@ export function ProcessingOverview() {
                             height: HEATMAP_RECT_SIZE,
                             borderRadius: HEATMAP_RECT_RADIUS,
                             backgroundColor: color,
-                            border:
-                              computedColorScheme === 'dark'
-                                ? '1px solid var(--mantine-color-dark-4)'
-                                : '1px solid var(--mantine-color-gray-3)',
+                            border: '1px solid var(--dr-divider)',
                             flexShrink: 0,
                             cursor: 'help',
                           }}
@@ -937,7 +941,8 @@ export function ProcessingOverview() {
             data={animatedCpuChartData}
             dataKey="sample"
             curveType="monotone"
-            withGradient
+            withGradient={false}
+            fillOpacity={0.14}
             withXAxis={false}
             withYAxis={false}
             withDots={false}

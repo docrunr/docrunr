@@ -1,0 +1,67 @@
+/* This subset contains only the letters in the DocRunr wordmark. */
+@font-face {
+  font-family: 'Exo 2';
+  src: url('/fonts/exo-2/docrunr-700.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Atlas theme global surface, accents, focus rings, link hover, and control contrast. */
+
+html,
+body,
+#root {
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+::selection {
+  background: var(--dr-selected-bg);
+}
+
+:focus-visible,
+.mantine-focus-auto:focus-visible,
+.mantine-focus-always:focus {
+  outline: 2px solid var(--dr-focus-ring);
+  outline-offset: 2px;
+}
+
+.mantine-Anchor-root:hover {
+  color: var(--dr-anchor-hover);
+}
+
+.mantine-Input-wrapper[data-variant='default'],
+.mantine-Input-wrapper[data-variant='filled'] {
+  --input-bd-focus: var(--dr-focus-ring);
+}
+
+[data-mantine-color-scheme='dark'] .mantine-Input-wrapper[data-variant='default'] {
+  --input-bg: var(--dr-bg-elevated);
+}
+
+.mantine-Checkbox-root,
+.mantine-Radio-root {
+  --checkbox-icon-color: var(--dr-on-accent);
+  --radio-icon-color: var(--dr-on-accent);
+}
+
+.mantine-NavLink-root[data-active='true'] {
+  font-weight: 600;
+}
+
+.mantine-Pagination-control[data-active='true'] {
+  color: var(--dr-on-accent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

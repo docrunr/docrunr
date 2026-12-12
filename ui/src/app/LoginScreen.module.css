@@ -1,0 +1,51 @@
+.wrapper {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background-color: var(--mantine-color-body);
+}
+
+.controls {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  z-index: 1;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--dr-bg-elevated);
+  border: 1px solid var(--dr-border);
+  border-radius: var(--mantine-radius-md);
+  padding: 32px 36px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 64px 16px 24px;
+  }
+
+  .controls {
+    right: 16px;
+  }
+
+  .card {
+    padding: 28px 20px;
+  }
+
+  .header {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+}

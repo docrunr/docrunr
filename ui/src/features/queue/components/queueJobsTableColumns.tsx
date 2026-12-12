@@ -1,6 +1,7 @@
 import { type CSSProperties } from 'react';
 import type { TFunction } from 'i18next';
 import { Badge, Loader, Text, Tooltip } from '@mantine/core';
+import { IconAlertCircle, IconCheck, IconClock } from '@tabler/icons-react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FileTypeIcon } from '../../../components/icons/FileTypeIcon';
 import type { AnyJob, LlmJob, WorkerJob, WorkerMode } from '../../../services/workerApi.types';
@@ -46,23 +47,58 @@ type BuildQueueJobsTableColumnsParams = {
 
 function statusCell(getValue: () => unknown, t: TFunction) {
   const status = getValue() as string;
+  const badgeStyles = {
+    root: { maxWidth: '100%', textTransform: 'none' as const, paddingInline: 8 },
+    label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const },
+  };
   if (status === 'processing') {
     return (
-      <Tooltip label={t('table.processing')}>
-        <Loader size="sm" aria-label={t('table.processing')} />
+      <Tooltip label={t('table.processing')} position="top" transitionProps={{ duration: 0 }}>
+        <Badge
+          color="blue"
+          variant="light"
+          size="sm"
+          leftSection={<Loader size={10} color="blue" aria-hidden />}
+          styles={badgeStyles}
+        >
+          {t('table.processing')}
+        </Badge>
       </Tooltip>
     );
   }
-  const color = status === 'ok' ? 'teal' : status === 'error' ? 'red' : 'gray';
+  if (status === 'ok') {
+    return (
+      <Badge
+        color="teal"
+        variant="light"
+        size="sm"
+        leftSection={<IconCheck size={12} stroke={2.2} aria-hidden />}
+        styles={badgeStyles}
+      >
+        {status}
+      </Badge>
+    );
+  }
+  if (status === 'error') {
+    return (
+      <Badge
+        color="red"
+        variant="light"
+        size="sm"
+        leftSection={<IconAlertCircle size={12} stroke={2} aria-hidden />}
+        styles={badgeStyles}
+      >
+        {status}
+      </Badge>
+    );
+  }
   return (
     <Badge
-      color={color}
+      color="gray"
       variant="light"
       size="sm"
-      styles={{
-        root: { maxWidth: '100%' },
-        label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      }}
+      leftSection={<IconClock size={12} stroke={2} aria-hidden />}
+      styles={badgeStyles}
     >
       {status}
     </Badge>
@@ -74,6 +110,7 @@ const CENTERED_NUMERIC_TEXT_STYLE: CSSProperties = {
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   minWidth: 0,
+  fontVariantNumeric: 'tabular-nums',
 };
 
 function finishedAtColumnDef(
@@ -123,7 +160,7 @@ function sharedStatusColumnDef(t: TFunction): ColumnDef<AnyJob> {
     accessorKey: 'status',
     header: t('table.status'),
     meta: {
-      fixedWidthPx: 76,
+      fixedWidthPx: 124,
       centerContent: true,
       clipOverflow: true,
     } satisfies QueueJobsTableColumnMeta,

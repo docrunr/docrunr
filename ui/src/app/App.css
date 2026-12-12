@@ -1,21 +1,27 @@
 .appNavbar {
   display: flex;
   flex-direction: column;
-  gap: var(--mantine-spacing-lg);
+  gap: var(--mantine-spacing-md);
 }
 
 .sidebarBrandSection {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  min-height: 36px;
 }
 
-.sidebarBrandImage {
-  width: 24px;
-  height: auto;
-  flex-shrink: 0;
-  display: block;
-  /* Same foreground token as ActionIcon / Tabler icons: gray + light|subtle */
-  color: var(--mantine-color-gray-light-color);
+.sidebarBrandButton {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-text);
+  transition: background-color 140ms ease;
+}
+
+.sidebarBrandButton:hover {
+  background-color: var(--dr-bg-soft);
 }
 
 .docrunrLogo > svg {
@@ -28,8 +34,18 @@
   padding-top: var(--mantine-spacing-xs);
 }
 
+.sidebarFooterSection {
+  border-top: 1px solid var(--dr-divider);
+  padding-top: var(--mantine-spacing-sm);
+}
+
 .sidebarFooterStack {
-  padding-top: var(--mantine-spacing-xs);
+  padding-top: 0;
+}
+
+.appToolbar {
+  padding-bottom: var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--dr-divider);
 }
 
 .heatmapScroll {

@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkerMode } from '../../../contexts/useWorkerMode';
 import { fetchLlmProfiles } from '../../../services/workerApi';
 import type { LlmProfileOption } from '../../../services/workerApi.types';
+import { formatFileSize } from '../../../utils/file-size';
 import { useDocumentUpload } from '../hooks/useDocumentUpload';
 import { UploadDropzone } from './UploadDropzone';
 import { UploadQueueSummary } from './UploadQueueSummary';
@@ -213,11 +214,25 @@ export function UploadModal({ opened, onClose }: UploadModalProps) {
                   overscrollBehavior: 'contain',
                 }}
               >
-                <Stack gap={6} pr={4}>
+                <Stack gap={4} pr={4}>
                   {queue.map((p) => (
-                    <Group key={p.id} justify="space-between" wrap="nowrap" gap="sm">
+                    <Group
+                      key={p.id}
+                      justify="space-between"
+                      wrap="nowrap"
+                      gap="sm"
+                      py={4}
+                      style={{ borderBottom: '1px solid var(--dr-divider)' }}
+                    >
                       <Text size="sm" style={{ flex: 1, minWidth: 0 }} truncate="end">
                         {p.file.name}
+                      </Text>
+                      <Text
+                        size="xs"
+                        c="dimmed"
+                        style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
+                      >
+                        {formatFileSize(p.file.size)}
                       </Text>
                       <ActionIcon
                         variant="subtle"
@@ -227,7 +242,7 @@ export function UploadModal({ opened, onClose }: UploadModalProps) {
                         onClick={() => removeFile(p.id)}
                         disabled={locked}
                       >
-                        <IconTrash size={16} />
+                        <IconTrash size={15} />
                       </ActionIcon>
                     </Group>
                   ))}

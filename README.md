@@ -12,10 +12,6 @@
   <img src="https://img.shields.io/badge/Queue-RabbitMQ-ff6600?logo=rabbitmq&logoColor=white" alt="RabbitMQ" />
 </p>
 
-<p align="center">
-  <img src="./assets/docrunr-intro.gif" alt="DocRunr dashboard: metrics, activity heatmap, and charts" />
-</p>
-
 DocRunr supports a CLI for local and batch work, queue workers with an operator UI, and an optional local HTTP API for application integrations.
 
 ### ✨ **Highlights**

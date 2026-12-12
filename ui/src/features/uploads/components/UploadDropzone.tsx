@@ -1,7 +1,8 @@
 import { Button, Stack, Text } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import styles from './UploadDropzone.module.css';
 
 type UploadDropzoneProps = {
   onFilesSelected: (files: File[]) => void;
@@ -11,6 +12,8 @@ type UploadDropzoneProps = {
 export function UploadDropzone({ onFilesSelected, disabled = false }: UploadDropzoneProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const pickFiles = (list: FileList | null) => {
     if (!list?.length) {
@@ -18,6 +21,14 @@ export function UploadDropzone({ onFilesSelected, disabled = false }: UploadDrop
     }
     onFilesSelected(Array.from(list));
   };
+
+  const dropzoneClass = [
+    styles.dropzone,
+    isDragOver && !disabled ? styles.dropzoneActive : '',
+    disabled ? styles.dropzoneDisabled : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <Stack gap="sm">
@@ -34,8 +45,10 @@ export function UploadDropzone({ onFilesSelected, disabled = false }: UploadDrop
       />
       <div
         role="button"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         aria-label={t('upload.dropzoneAria')}
+        className={dropzoneClass}
         onKeyDown={(e) => {
           if (disabled) {
             return;
@@ -45,6 +58,15 @@ export function UploadDropzone({ onFilesSelected, disabled = false }: UploadDrop
             inputRef.current?.click();
           }
         }}
+        onDragEnter={(e) => {
+          if (disabled) {
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          dragDepthRef.current += 1;
+          setIsDragOver(true);
+        }}
         onDragOver={(e) => {
           if (disabled) {
             return;
@@ -52,12 +74,25 @@ export function UploadDropzone({ onFilesSelected, disabled = false }: UploadDrop
           e.preventDefault();
           e.stopPropagation();
         }}
+        onDragLeave={(e) => {
+          if (disabled) {
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+          if (dragDepthRef.current === 0) {
+            setIsDragOver(false);
+          }
+        }}
         onDrop={(e) => {
           if (disabled) {
             return;
           }
           e.preventDefault();
           e.stopPropagation();
+          dragDepthRef.current = 0;
+          setIsDragOver(false);
           pickFiles(e.dataTransfer.files);
         }}
         onClick={() => {
@@ -65,23 +100,23 @@ export function UploadDropzone({ onFilesSelected, disabled = false }: UploadDrop
             inputRef.current?.click();
           }
         }}
-        style={{
-          border: '2px dashed var(--mantine-color-default-border)',
-          borderRadius: 'var(--mantine-radius-md)',
-          padding: 'var(--mantine-spacing-xl)',
-          textAlign: 'center',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          opacity: disabled ? 0.6 : 1,
-          background: 'var(--mantine-color-body)',
-        }}
       >
-        <Text size="sm" c="dimmed">
+        <IconUpload
+          size={22}
+          stroke={1.6}
+          style={{
+            color: isDragOver
+              ? 'var(--mantine-color-vermilion-text)'
+              : 'var(--mantine-color-dimmed)',
+          }}
+        />
+        <Text size="sm" c={isDragOver ? undefined : 'dimmed'} fw={isDragOver ? 500 : undefined}>
           {t('upload.dropOrClick')}
         </Text>
       </div>
       <Button
         fullWidth
-        leftSection={<IconUpload size={18} />}
+        leftSection={<IconUpload size={16} stroke={1.9} />}
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
       >
