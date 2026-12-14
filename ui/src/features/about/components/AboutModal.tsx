@@ -27,11 +27,7 @@ export function AboutModal({ opened, onClose }: AboutModalProps) {
         <Text c="dimmed" ta="center" size="sm" maw={320} lh={1.6}>
           {t('about.description')}
         </Text>
-        <Text
-          c="dimmed"
-          size="xs"
-          style={{ fontFamily: 'var(--mantine-font-family-monospace)' }}
-        >
+        <Text c="dimmed" size="xs" style={{ fontFamily: 'var(--mantine-font-family-monospace)' }}>
           {t('about.version', { version: APP_VERSION })}
         </Text>
         <Divider w="100%" />

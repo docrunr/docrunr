@@ -1,28 +1,487 @@
 {
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DocRunr Public API",
+    "description": "Local API for document extraction and optional embedding generation. Use a Bearer token when API_KEY is configured.",
+    "version": "0.4.0"
+  },
+  "paths": {
+    "/api/v1/documents": {
+      "post": {
+        "tags": [
+          "Documents"
+        ],
+        "summary": "Upload document",
+        "operationId": "PublicApiController_submitDocument",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_PublicApiController_submitDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitDocumentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "JOB_NOT_READY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "List jobs",
+        "operationId": "PublicApiController_listJobs",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/JobState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Get job",
+        "operationId": "PublicApiController_getJob",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Jobid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{jobId}/result": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Download job result",
+        "operationId": "PublicApiController_getJobResult",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Jobid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "markdown",
+                "embeddings"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Extraction JSON, raw Markdown, or embeddings JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/JobResultResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EmbeddingsResponse"
+                    }
+                  ],
+                  "title": "Response Publicapicontroller Getjobresult"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "JOB_NOT_READY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/llm/profiles": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "List LLM profiles",
+        "operationId": "PublicLlmProfilesController_listProfiles",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
   "components": {
     "schemas": {
       "ApiErrorDto": {
         "properties": {
           "code": {
-            "title": "Code",
-            "type": "string"
+            "type": "string",
+            "title": "Code"
           },
           "message": {
-            "title": "Message",
-            "type": "string"
+            "type": "string",
+            "title": "Message"
           },
           "status": {
-            "title": "Status",
-            "type": "integer"
+            "type": "integer",
+            "title": "Status"
           }
         },
+        "type": "object",
         "required": [
           "code",
           "message",
           "status"
         ],
-        "title": "ApiErrorDto",
-        "type": "object"
+        "title": "ApiErrorDto"
       },
       "ApiErrorEnvelopeDto": {
         "properties": {
@@ -30,19 +489,20 @@
             "$ref": "#/components/schemas/ApiErrorDto"
           }
         },
+        "type": "object",
         "required": [
           "error"
         ],
-        "title": "ApiErrorEnvelopeDto",
-        "type": "object"
+        "title": "ApiErrorEnvelopeDto"
       },
       "Body_PublicApiController_submitDocument": {
         "properties": {
           "file": {
+            "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
-            "description": "Document to process.",
             "title": "File",
-            "type": "string"
+            "description": "Document to process."
           },
           "llm_profile": {
             "anyOf": [
@@ -53,34 +513,34 @@
                 "type": "null"
               }
             ],
-            "description": "Optional LiteLLM embedding profile.",
-            "title": "Llm Profile"
+            "title": "Llm Profile",
+            "description": "Optional LiteLLM embedding profile."
           }
         },
+        "type": "object",
         "required": [
           "file"
         ],
-        "title": "Body_PublicApiController_submitDocument",
-        "type": "object"
+        "title": "Body_PublicApiController_submitDocument"
       },
       "EmbeddingsData": {
         "properties": {
           "job_id": {
-            "title": "Job Id",
-            "type": "string"
+            "type": "string",
+            "title": "Job Id"
           },
           "result": {
             "additionalProperties": true,
-            "title": "Result",
-            "type": "object"
+            "type": "object",
+            "title": "Result"
           }
         },
+        "type": "object",
         "required": [
           "job_id",
           "result"
         ],
-        "title": "EmbeddingsData",
-        "type": "object"
+        "title": "EmbeddingsData"
       },
       "EmbeddingsResponse": {
         "properties": {
@@ -88,11 +548,11 @@
             "$ref": "#/components/schemas/EmbeddingsData"
           }
         },
+        "type": "object",
         "required": [
           "data"
         ],
-        "title": "EmbeddingsResponse",
-        "type": "object"
+        "title": "EmbeddingsResponse"
       },
       "HTTPValidationError": {
         "properties": {
@@ -100,15 +560,59 @@
             "items": {
               "$ref": "#/components/schemas/ValidationError"
             },
-            "title": "Detail",
-            "type": "array"
+            "type": "array",
+            "title": "Detail"
           }
         },
-        "title": "HTTPValidationError",
-        "type": "object"
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "JobDto": {
         "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/JobState"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "file_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Size"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "tokens_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Used"
+          },
           "chars_used": {
             "anyOf": [
               {
@@ -131,33 +635,34 @@
             ],
             "title": "Chunk Count"
           },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
           "completed_at": {
             "anyOf": [
               {
-                "format": "date-time",
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Completed At"
-          },
-          "content_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Type"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
           },
           "error_message": {
             "anyOf": [
@@ -170,24 +675,8 @@
             ],
             "title": "Error Message"
           },
-          "file_name": {
-            "title": "File Name",
-            "type": "string"
-          },
-          "file_size": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Size"
-          },
-          "job_id": {
-            "title": "Job Id",
-            "type": "string"
+          "result": {
+            "$ref": "#/components/schemas/ResultAvailability"
           },
           "llm_transform": {
             "anyOf": [
@@ -198,37 +687,9 @@
                 "type": "null"
               }
             ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/ResultAvailability"
-          },
-          "started_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Started At"
-          },
-          "state": {
-            "$ref": "#/components/schemas/JobState"
-          },
-          "tokens_used": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tokens Used"
           }
         },
+        "type": "object",
         "required": [
           "job_id",
           "state",
@@ -236,29 +697,28 @@
           "created_at",
           "result"
         ],
-        "title": "JobDto",
-        "type": "object"
+        "title": "JobDto"
       },
       "JobListData": {
         "properties": {
-          "has_more": {
-            "title": "Has More",
-            "type": "boolean"
-          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/JobDto"
             },
-            "title": "Items",
-            "type": "array"
+            "type": "array",
+            "title": "Items"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
           }
         },
+        "type": "object",
         "required": [
           "items",
           "has_more"
         ],
-        "title": "JobListData",
-        "type": "object"
+        "title": "JobListData"
       },
       "JobListResponse": {
         "properties": {
@@ -266,11 +726,11 @@
             "$ref": "#/components/schemas/JobListData"
           }
         },
+        "type": "object",
         "required": [
           "data"
         ],
-        "title": "JobListResponse",
-        "type": "object"
+        "title": "JobListResponse"
       },
       "JobResponse": {
         "properties": {
@@ -278,36 +738,36 @@
             "$ref": "#/components/schemas/JobDto"
           }
         },
+        "type": "object",
         "required": [
           "data"
         ],
-        "title": "JobResponse",
-        "type": "object"
+        "title": "JobResponse"
       },
       "JobResultData": {
         "properties": {
           "job_id": {
-            "title": "Job Id",
-            "type": "string"
+            "type": "string",
+            "title": "Job Id"
+          },
+          "state": {
+            "type": "string",
+            "const": "succeeded",
+            "title": "State",
+            "default": "succeeded"
           },
           "result": {
             "additionalProperties": true,
-            "title": "Result",
-            "type": "object"
-          },
-          "state": {
-            "const": "succeeded",
-            "default": "succeeded",
-            "title": "State",
-            "type": "string"
+            "type": "object",
+            "title": "Result"
           }
         },
+        "type": "object",
         "required": [
           "job_id",
           "result"
         ],
-        "title": "JobResultData",
-        "type": "object"
+        "title": "JobResultData"
       },
       "JobResultResponse": {
         "properties": {
@@ -315,65 +775,42 @@
             "$ref": "#/components/schemas/JobResultData"
           }
         },
+        "type": "object",
         "required": [
           "data"
         ],
-        "title": "JobResultResponse",
-        "type": "object"
+        "title": "JobResultResponse"
       },
       "JobState": {
+        "type": "string",
         "enum": [
           "queued",
           "processing",
           "succeeded",
           "failed"
         ],
-        "title": "JobState",
-        "type": "string"
+        "title": "JobState"
       },
       "LlmTransform": {
         "properties": {
-          "artifact_available": {
-            "title": "Artifact Available",
-            "type": "boolean"
-          },
-          "chunk_count": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chunk Count"
-          },
-          "completed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completed At"
-          },
-          "error_message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Message"
+          "requested": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requested",
+            "default": true
           },
           "profile": {
-            "title": "Profile",
-            "type": "string"
+            "type": "string",
+            "title": "Profile"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "succeeded",
+              "failed"
+            ],
+            "title": "State"
           },
           "provider": {
             "anyOf": [
@@ -386,20 +823,20 @@
             ],
             "title": "Provider"
           },
-          "requested": {
-            "const": true,
-            "default": true,
-            "title": "Requested",
-            "type": "boolean"
+          "artifact_available": {
+            "type": "boolean",
+            "title": "Artifact Available"
           },
-          "state": {
-            "enum": [
-              "queued",
-              "succeeded",
-              "failed"
+          "chunk_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "State",
-            "type": "string"
+            "title": "Chunk Count"
           },
           "vector_count": {
             "anyOf": [
@@ -411,15 +848,38 @@
               }
             ],
             "title": "Vector Count"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
           }
         },
+        "type": "object",
         "required": [
           "profile",
           "state",
           "artifact_available"
         ],
-        "title": "LlmTransform",
-        "type": "object"
+        "title": "LlmTransform"
       },
       "ProfilesData": {
         "properties": {
@@ -427,15 +887,15 @@
             "items": {
               "type": "string"
             },
-            "title": "Profiles",
-            "type": "array"
+            "type": "array",
+            "title": "Profiles"
           }
         },
+        "type": "object",
         "required": [
           "profiles"
         ],
-        "title": "ProfilesData",
-        "type": "object"
+        "title": "ProfilesData"
       },
       "ProfilesResponse": {
         "properties": {
@@ -443,43 +903,43 @@
             "$ref": "#/components/schemas/ProfilesData"
           }
         },
+        "type": "object",
         "required": [
           "data"
         ],
-        "title": "ProfilesResponse",
-        "type": "object"
+        "title": "ProfilesResponse"
       },
       "ResultAvailability": {
         "properties": {
           "available": {
-            "title": "Available",
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Available"
           }
         },
+        "type": "object",
         "required": [
           "available"
         ],
-        "title": "ResultAvailability",
-        "type": "object"
+        "title": "ResultAvailability"
       },
       "SubmitDocumentData": {
         "properties": {
           "job_id": {
-            "title": "Job Id",
-            "type": "string"
+            "type": "string",
+            "title": "Job Id"
           },
           "state": {
+            "type": "string",
             "const": "queued",
-            "default": "queued",
             "title": "State",
-            "type": "string"
+            "default": "queued"
           }
         },
+        "type": "object",
         "required": [
           "job_id"
         ],
-        "title": "SubmitDocumentData",
-        "type": "object"
+        "title": "SubmitDocumentData"
       },
       "SubmitDocumentResponse": {
         "properties": {
@@ -487,21 +947,14 @@
             "$ref": "#/components/schemas/SubmitDocumentData"
           }
         },
+        "type": "object",
         "required": [
           "data"
         ],
-        "title": "SubmitDocumentResponse",
-        "type": "object"
+        "title": "SubmitDocumentResponse"
       },
       "ValidationError": {
         "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
           "loc": {
             "items": {
               "anyOf": [
@@ -513,506 +966,54 @@
                 }
               ]
             },
-            "title": "Location",
-            "type": "array"
+            "type": "array",
+            "title": "Location"
           },
           "msg": {
-            "title": "Message",
-            "type": "string"
+            "type": "string",
+            "title": "Message"
           },
           "type": {
-            "title": "Error Type",
-            "type": "string"
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
+        "type": "object",
         "required": [
           "loc",
           "msg",
           "type"
         ],
-        "title": "ValidationError",
-        "type": "object"
+        "title": "ValidationError"
       }
     },
     "securitySchemes": {
       "bearerAuth": {
+        "type": "http",
         "description": "Optional local DocRunr API key",
-        "scheme": "bearer",
-        "type": "http"
-      }
-    }
-  },
-  "info": {
-    "description": "Local API for document extraction and optional embedding generation. Use a Bearer token when API_KEY is configured.",
-    "title": "DocRunr Public API",
-    "version": "0.4.0"
-  },
-  "openapi": "3.1.0",
-  "paths": {
-    "/api/v1/documents": {
-      "post": {
-        "operationId": "PublicApiController_submitDocument",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_PublicApiController_submitDocument"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SubmitDocumentResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "VALIDATION_ERROR"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "UNAUTHORIZED"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "FORBIDDEN"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "JOB_NOT_READY"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "PAYLOAD_TOO_LARGE"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "Service unavailable"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Upload document",
-        "tags": [
-          "Documents"
-        ]
-      }
-    },
-    "/api/v1/jobs": {
-      "get": {
-        "operationId": "PublicApiController_listJobs",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "state",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/JobState"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "State"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JobListResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "VALIDATION_ERROR"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "UNAUTHORIZED"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "FORBIDDEN"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "List jobs",
-        "tags": [
-          "Jobs"
-        ]
-      }
-    },
-    "/api/v1/jobs/{jobId}": {
-      "get": {
-        "operationId": "PublicApiController_getJob",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "jobId",
-            "required": true,
-            "schema": {
-              "title": "Jobid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JobResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "UNAUTHORIZED"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "FORBIDDEN"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "NOT_FOUND"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Get job",
-        "tags": [
-          "Jobs"
-        ]
-      }
-    },
-    "/api/v1/jobs/{jobId}/result": {
-      "get": {
-        "operationId": "PublicApiController_getJobResult",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "jobId",
-            "required": true,
-            "schema": {
-              "title": "Jobid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "format",
-            "required": false,
-            "schema": {
-              "default": "json",
-              "enum": [
-                "json",
-                "markdown",
-                "embeddings"
-              ],
-              "title": "Format",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/JobResultResponse"
-                    },
-                    {
-                      "$ref": "#/components/schemas/EmbeddingsResponse"
-                    }
-                  ],
-                  "title": "Response Publicapicontroller Getjobresult"
-                }
-              },
-              "text/markdown": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Extraction JSON, raw Markdown, or embeddings JSON."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "VALIDATION_ERROR"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "UNAUTHORIZED"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "FORBIDDEN"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "NOT_FOUND"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "JOB_NOT_READY"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "PAYLOAD_TOO_LARGE"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "Service unavailable"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Download job result",
-        "tags": [
-          "Jobs"
-        ]
-      }
-    },
-    "/api/v1/llm/profiles": {
-      "get": {
-        "operationId": "PublicLlmProfilesController_listProfiles",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfilesResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "UNAUTHORIZED"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "FORBIDDEN"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
-                }
-              }
-            },
-            "description": "Service unavailable"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "List LLM profiles",
-        "tags": [
-          "LLM"
-        ]
+        "scheme": "bearer"
       }
     }
   },
   "tags": [
     {
-      "description": "Upload documents for processing.",
-      "name": "Documents"
+      "name": "Documents",
+      "description": "Upload documents for processing."
     },
     {
-      "description": "Inspect jobs and download results.",
-      "name": "Jobs"
+      "name": "Jobs",
+      "description": "Inspect jobs and download results."
     },
     {
-      "description": "Discover embedding profiles.",
-      "name": "LLM"
+      "name": "LLM",
+      "description": "Discover embedding profiles."
     }
   ]
 }

@@ -35,7 +35,6 @@
 }
 
 .sidebarFooterSection {
-  border-top: 1px solid var(--dr-divider);
   padding-top: var(--mantine-spacing-sm);
 }
 

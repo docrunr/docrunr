@@ -80,7 +80,7 @@
   "table.sourcePath": "Bronpad",
   "table.rowsPerPage": "Rijen per pagina",
   "table.noMimeType": "Geen MIME-type",
-  "table.processing": "Bezig met verwerken",
+  "table.processing": "Bezig",
   "table.openMarkdown": "Markdown openen",
   "table.openChunks": "Chunks openen (JSON)",
   "table.openVectors": "Embeddings openen (JSON)",

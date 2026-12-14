@@ -24,7 +24,9 @@ export function UploadQueueSummary({
 
   const showLastBatch = !isProcessing && queueLength === 0 && (successCount > 0 || failCount > 0);
   const progressPct =
-    isProcessing && batchTotal > 0 ? Math.min(100, Math.round((currentIndex / batchTotal) * 100)) : 0;
+    isProcessing && batchTotal > 0
+      ? Math.min(100, Math.round((currentIndex / batchTotal) * 100))
+      : 0;
 
   return (
     <Stack gap="xs">

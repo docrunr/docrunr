@@ -3,8 +3,6 @@
  * stable size (common in flex/grid). Those messages are noisy and usually harmless.
  * Only messages matching the known pattern are dropped; everything else still logs.
  */
-let filtersInstalled = false;
-
 function isSuppressedChartSizeWarning(text: string): boolean {
   return (
     text.includes('of chart should be greater than 0') &&
@@ -23,8 +21,7 @@ function warnArgsToText(args: unknown[]): string {
     .join(' ');
 }
 
-if (!filtersInstalled && typeof console !== 'undefined') {
-  filtersInstalled = true;
+if (typeof console !== 'undefined') {
   const originalWarn = console.warn.bind(console);
   console.warn = (...args: unknown[]) => {
     if (isSuppressedChartSizeWarning(warnArgsToText(args))) {

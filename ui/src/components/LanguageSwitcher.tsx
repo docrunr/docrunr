@@ -21,7 +21,11 @@ export function LanguageSwitcher() {
   return (
     <Menu position="bottom-end" transitionProps={{ duration: 0 }} withinPortal width={180}>
       <Menu.Target>
-        <Tooltip label={t('language.ariaLabel')} position="bottom" transitionProps={{ duration: 0 }}>
+        <Tooltip
+          label={t('language.ariaLabel')}
+          position="bottom"
+          transitionProps={{ duration: 0 }}
+        >
           <ActionIcon
             variant="subtle"
             color="gray"

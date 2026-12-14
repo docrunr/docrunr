@@ -3,17 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@mantine/hooks';
 import { NativeSelect, Pagination, Stack } from '@mantine/core';
 import {
+  type ColumnVisibilityState,
   type PaginationState,
-  SortingState,
-  type VisibilityState,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  type SortingState,
+  useTable,
 } from '@tanstack/react-table';
 import type { AnyJob, WorkerMode } from '../../../services/workerApi.types';
 import type { ArtifactViewerKind } from './ArtifactViewerModal';
-import { buildQueueJobsTableColumns } from './queueJobsTableColumns';
+import { buildQueueJobsTableColumns, queueTableFeatures } from './queueJobsTableColumns';
 import {
   QueueJobsTableDataSection,
   QueueJobsTableModals,
@@ -124,17 +121,19 @@ export function QueueJobsTable({
   const isWide = useMediaQuery('(min-width: 1200px)') ?? true;
   const isTightTable = useMediaQuery('(max-width: 899px)') ?? false;
 
-  const columnVisibility = useMemo((): VisibilityState => {
+  const columnVisibility = useMemo((): ColumnVisibilityState => {
     if (mode === 'llm') {
       return {
         filename: isMd,
         llm_profile: isMd,
         provider: isLg,
+        duration_seconds: isLg,
         vector_count: isXl,
         source_path: isWide,
-      } satisfies VisibilityState;
+      } satisfies ColumnVisibilityState;
     }
     return {
+      mime_type: isMd,
       filename: isMd,
       size_bytes: isMd,
       priority: isMd,
@@ -142,7 +141,7 @@ export function QueueJobsTable({
       chunk_count: isLg,
       total_tokens: isXl,
       source_path: isWide,
-    } satisfies VisibilityState;
+    } satisfies ColumnVisibilityState;
   }, [mode, isMd, isLg, isXl, isWide]);
 
   useEffect(() => {
@@ -177,7 +176,8 @@ export function QueueJobsTable({
     [t, formatFinishedAt, isTightTable, mode]
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features: queueTableFeatures,
     data: jobs,
     columns,
     autoResetPageIndex: false,
@@ -186,18 +186,15 @@ export function QueueJobsTable({
     onPaginationChange: (updater) => {
       setPagination((prev) => (typeof updater === 'function' ? updater(prev) : updater));
     },
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
   });
 
   const pageCount = table.getPageCount() || 1;
-  const pageIndex = table.getState().pagination.pageIndex;
+  const pageIndex = table.state.pagination.pageIndex;
 
   const pageSizeSelect = (
     <NativeSelect
       aria-label={t('table.rowsPerPage')}
-      value={String(table.getState().pagination.pageSize)}
+      value={String(table.state.pagination.pageSize)}
       data={['10', '25', '50', '100']}
       onChange={(event) => table.setPageSize(Number(event.currentTarget.value))}
       w={76}
