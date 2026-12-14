@@ -63,12 +63,41 @@ Examples:
 
 ## CI and Release Model
 
-- CI runs on `release/**` branches.
+- CI runs on pushes and pull requests targeting `main` or `release/**`.
 - Release is tag-driven (`vX.Y.Z`) from `main`.
 - Use `make release` (or the VS Code `release` task) on `main` to create/push tags.
 - Publishing on release tags:
   - PyPI: `docrunr` (CLI/library)
   - Docker: TXT worker, LLM worker, and API images (multi-arch `amd64` + `arm64`)
+
+### Release security
+
+Only a release tag runs the [image checks](.github/workflows/supply-chain.yml).
+Syft generates a CycloneDX SBOM for each of the six platform images. Trivy scans
+the same digests. Download the `scan-<arch>-<image>` artifacts for the full reports.
+A failed scan or a critical vulnerability with a published fix blocks the release.
+Review high severity findings and unpatched critical findings in the job logs.
+
+The [release workflow](.github/workflows/release.yml) uses GitHub OIDC and Cosign
+to sign and verify each platform image, its SBOM attestation and the multi-arch
+index. GitHub records build provenance for each index. Only after all three
+indexes pass does the workflow publish the version and `latest` tags, publish
+to PyPI and attach all six SBOMs to the GitHub release. The workflow creates
+the release if it does not exist.
+
+Before deploying, verify the expected tag's workflow identity against the exact
+image digest you intend to run. For example, with `VERSION` and `DIGEST` set
+to the release number without `v` and the full `sha256:…` index digest, run
+
+```bash
+cosign verify \
+  --certificate-identity "https://github.com/docrunr/docrunr/.github/workflows/release.yml@refs/tags/v${VERSION}" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  "ghcr.io/docrunr/docrunr@${DIGEST}"
+```
+
+For a platform digest, use the same identity and issuer with
+`cosign verify-attestation --type cyclonedx` to check the signed SBOM.
 
 ## Reporting Bugs and Suggesting Features
 

@@ -1,0 +1,105 @@
+name: Build and scan release images
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        image: [docrunr, docrunr-llm, docrunr-api]
+        include:
+          - image: docrunr
+            dockerfile: Dockerfile
+          - image: docrunr-llm
+            dockerfile: Dockerfile.llm
+          - image: docrunr-api
+            dockerfile: Dockerfile.api
+    env:
+      PLATFORM: linux/${{ matrix.arch }}
+      NAME: ${{ matrix.image }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo docker system prune -af
+          df -h
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: matrix.arch == 'arm64'
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve release image
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.image }}" >> "$GITHUB_ENV"
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Push untagged platform image by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: ${{ env.PLATFORM }}
+          # Keep a single platform digest. The release job attests the assembled index.
+          provenance: false
+          build-args: DOCRUNR_VERSION=${{ env.VERSION }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        id: syft
+        with:
+          syft-version: v1.57.2
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+
+      - name: Generate CycloneDX SBOM and Trivy report for the same digest
+        shell: bash
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          mkdir reports
+          echo "$DIGEST" > "reports/$NAME.digest"
+          "$SYFT" scan "registry:$IMAGE@$DIGEST" --platform "$PLATFORM" \
+            -o "cyclonedx-json=reports/$NAME.cdx.json"
+          jq -e '.bomFormat == "CycloneDX" and (.components | length > 0)' "reports/$NAME.cdx.json"
+          trivy image --image-src remote --platform "$PLATFORM" --scanners vuln \
+            --timeout 15m --format json --output "reports/$NAME.trivy.json" "$IMAGE@$DIGEST"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-${{ matrix.arch }}-${{ matrix.image }}
+          path: reports/
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Block release on fixable critical vulnerabilities
+        shell: bash
+        run: |
+          report="reports/$NAME.trivy.json"
+          jq -e '.Results | length > 0' "$report"
+          trivy convert --format table --severity HIGH,CRITICAL "$report"
+          jq -e 'all(.Results[].Vulnerabilities[]?;
+            .Severity != "CRITICAL" or (.FixedVersion // "") == "")' "$report" || {
+            echo "::error::$NAME has critical vulnerabilities with fixes. See the Trivy report."
+            exit 1
+          }
