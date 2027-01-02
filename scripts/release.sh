@@ -17,7 +17,7 @@ Workflow (recommended):
 Behavior:
   - Must run on main branch
   - Requires clean working tree
-  - Updates version fields in workspace/API/runtime/core/workers/UI manifests and the OpenAPI snapshot
+  - Updates version fields in workspace/API/runtime/core/workers/UI manifests, the OpenAPI snapshot, and uv.lock
   - Creates release commit `:rocket: Release vX.Y.Z`
   - If --version is omitted, prompts for a version with the next patch as default
     (first release is 0.0.1). Pass --version to skip the prompt.
@@ -165,7 +165,8 @@ for file in "${release_files[@]}"; do
   update_version_file "$file"
 done
 
-git add "${release_files[@]}"
+uv lock
+git add "${release_files[@]}" uv.lock
 git commit -m ":rocket: Release ${tag}"
 echo "Created release commit for ${tag}"
 
