@@ -1,0 +1,17 @@
+#!/bin/sh
+if [ "${SKIP_COMMIT_CHECK:-}" = "1" ]; then
+  exit 0
+fi
+# GUI git clients on macOS launch hooks with a minimal PATH (/usr/bin:/bin).
+if ! command -v node >/dev/null 2>&1; then
+  PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$HOME/.local/share/mise/shims:$HOME/.asdf/shims:$HOME/.bun/bin"
+  for dir in "$HOME"/.nvm/versions/node/*/bin; do
+    [ -d "$dir" ] && PATH="$dir:$PATH"
+  done
+  export PATH
+fi
+if command -v node >/dev/null 2>&1; then
+  exec node scripts/check-commit-msg.mjs "$1"
+fi
+echo "commit-msg hook: node not found on PATH" >&2
+exit 1

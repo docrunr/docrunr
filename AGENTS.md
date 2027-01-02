@@ -107,11 +107,35 @@ mypy is strict; ruff line length is 100. A `noqa` or `type: ignore` needs a reas
 Host OCR tests skip without tessdata; the worker image ships Tesseract `eng`+`nld`.
 Cite the command and its report.
 
+## Commits
+
+Use a gitmoji shortcode followed by a capitalised English subject in the imperative, and an
+optional body in 1–2 short prose paragraphs explaining *why* (the problem or constraint) and how
+it was verified. Avoid bullet-list dumps of touched files or components.
+
+- `:sparkles:` new feature
+- `:bug:` bug fix, `:lock:` security fix
+- `:zap:` performance, `:recycle:` refactor, `:lipstick:` UI/styling
+- `:boom:` breaking change
+- `:memo:` docs, `:white_check_mark:` tests, `:construction_worker:` CI/build,
+  `:twisted_rightwards_arrows:` merge, `:arrow_up:` / `:wrench:` dependencies and tooling
+
+Examples: `:sparkles: Improve markdown chunk heading retention`,
+`:bug: Handle invalid job payloads in worker`, `:zap: Route DOCX and XLSX through Kreuzberg`.
+
+The `commit-msg` hook (`make install` sets `core.hooksPath` to `.githooks`) enforces this
+locally; skip with `git commit --no-verify` or `SKIP_COMMIT_CHECK=1`. The `Commit messages`
+job on pull requests reports mismatches (informational, `continue-on-error`) and is not a
+required check. Merge commits, `Revert "…"`, `Release vX.Y.Z`, and `fixup!`/`squash!`
+commits are allowed as-is.
+
+No signatures, `Co-authored-by` trailers, or references to tools used. Stage by path; never
+`git add -A` or `git add .`.
+
 ## Git / PRs
 
-Conventional commits (`fix(worker): …`, `feat(core): …`). Open PRs against the
-agreed base (`main` or `release/*`). Releases are tag-driven from `main` via
-`make release`. CI: `.github/workflows/ci.yml`.
+Open PRs against the agreed base (`main` or `release/*`). Releases are tag-driven from `main`
+via `make release`. CI: `.github/workflows/ci.yml`.
 
 ## More
 

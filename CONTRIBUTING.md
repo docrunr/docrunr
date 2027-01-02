@@ -54,12 +54,28 @@ make test
 
 ## Commit Messages
 
-Use clear, descriptive messages.
-Examples:
+Use a gitmoji shortcode followed by a capitalised English subject in the imperative, and an
+optional short prose body explaining *why* (cause/context) and how you verified the change.
 
-- `fix(worker): handle invalid job payloads`
-- `feat(core): improve markdown chunk heading retention`
-- `docs: clarify release flow`
+```text
+:sparkles: Improve markdown chunk heading retention
+:bug: Handle invalid job payloads in worker
+:zap: Route DOCX and XLSX through Kreuzberg
+:recycle: Extract shared converter helpers
+:lipstick: Align sidebar toggle icon spacing
+:boom: Drop legacy v0 upload route
+:lock: Enforce bearer token validation on API routes
+:memo: Clarify release flow
+:white_check_mark: Cover OCR fallback for scanned PDFs
+:construction_worker: Add SBOM generation to release workflow
+:twisted_rightwards_arrows: Merge release fixes
+```
+
+No signatures, `Co-authored-by` trailers, or references to tools used. Stage by path; never
+`git add -A` or `git add .`.
+
+`make install` configures `.githooks/commit-msg` locally (`core.hooksPath = .githooks`).
+Skip when needed with `git commit --no-verify` or `SKIP_COMMIT_CHECK=1`.
 
 ## CI and Release Model
 
