@@ -15,7 +15,7 @@ TARGET ?= all
 VERSION ?=
 
 help:
-	@echo "  make install                 uv sync + UI deps"
+	@echo "  make install                 uv sync, UI deps, and git commit-msg hook"
 	@echo "  make dev                     start full local stack (workers, API, UI, LiteLLM)"
 	@echo "  make api-dev                 public API with reload on :8082"
 	@echo "  make purge                   stop Compose, remove DocRunr volumes and caches"
@@ -37,6 +37,7 @@ help:
 install:
 	uv sync
 	pnpm -C ui install
+	node scripts/check-commit-msg.mjs --install
 
 dev:
 	node ./scripts/dev.mjs
